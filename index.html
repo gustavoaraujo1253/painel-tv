@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estúdio — Dashboard Gerencial</title>
+<title>Dashboard Gerencial — TV</title>
 <style>
 :root{
   --page:#0D1828; --card:#15243A; --alto:#1D3253; --trilho:#22385A; --borda:#253348;
   --hi:#EDF2F9; --md:#93A8C4; --lo:#5B7091;
   --bom:#35D07F; --atencao:#FFB324; --critico:#FF5C5C;
-  --gap:#3C5578; --chipRuimBg:#3A2D3F;
+  --gap:#3C5578; --chipRuimBg:#3A2D3F; --chipBomBg:#1A4045;
   --laranja:#FF7A1A; --verde:#22C3A7; --roxo:#8B7BE8; --azul:#3F90DA;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -21,30 +21,35 @@ button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--laranja);outline-offset:2px}
 
-#estudio{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
-.topo{display:flex;align-items:center;gap:16px;padding:18px 30px;border-bottom:1px solid var(--borda);flex:none}
+#app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.topo{display:flex;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid var(--borda);flex:none}
 .marca{width:4px;height:30px;background:var(--laranja);flex:none}
 .topo h1{font-size:19px;font-weight:600}
-.ciclo{color:var(--lo);font-size:14px;margin-left:auto;white-space:nowrap}
+.conta{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--lo);font-size:13px}
+.conta .pt{width:7px;height:7px;border-radius:50%;background:var(--lo)}
+.conta.on .pt{background:var(--bom)}
+.ciclo{color:var(--lo);font-size:13px;white-space:nowrap}
 .ciclo b{color:var(--md);font-weight:600}
-.bt{border:1px solid var(--borda);padding:9px 16px;color:var(--md);font-size:14px;white-space:nowrap}
+.bt{border:1px solid var(--borda);padding:9px 15px;color:var(--md);font-size:14px;white-space:nowrap}
 .bt:hover{background:var(--alto);color:var(--hi)}
 .bt.forte{background:var(--laranja);color:#0D1828;font-weight:600;border-color:var(--laranja)}
 .bt.forte:hover{filter:brightness(1.1)}
-.bt[disabled]{opacity:.4;cursor:not-allowed;background:none;color:var(--lo)}
+.bt[disabled]{opacity:.4;cursor:not-allowed;background:none;color:var(--lo);border-color:var(--borda)}
 .bt.peq{padding:5px 9px;font-size:13px}
+.bt.risco:hover{border-color:var(--critico);color:var(--critico);background:none}
 
-.dica{padding:13px 30px;background:var(--card);border-bottom:1px solid var(--borda);color:var(--md);font-size:14px;flex:none;display:flex;align-items:center;gap:14px}
+.dica{padding:12px 28px;background:var(--card);border-bottom:1px solid var(--borda);color:var(--md);font-size:14px;flex:none;display:flex;align-items:center;gap:14px}
 .dica b{color:var(--hi);font-weight:600}
 .dica kbd{background:var(--alto);border:1px solid var(--gap);padding:1px 7px;font-size:13px;color:var(--hi)}
 .dica.alerta{background:var(--chipRuimBg)}
 .dica.alerta b{color:var(--atencao)}
-.dica .dir{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--lo);font-size:13px}
-.dica input[type=range]{width:130px;accent-color:var(--laranja)}
+.dica.erro{background:var(--chipRuimBg)}
+.dica.erro b{color:var(--critico)}
+.dica .dir{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--lo);font-size:13px;white-space:nowrap}
+.dica input[type=range]{width:110px;accent-color:var(--laranja)}
 
-.painel{flex:1;overflow-y:auto;padding:24px 30px 96px}
+.painel{flex:1;overflow-y:auto;padding:22px 28px 92px}
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;max-width:1620px}
-
 .vaga{background:var(--card);border:1px solid var(--borda);display:flex;flex-direction:column;transition:border-color .12s}
 .vaga:hover{border-color:var(--gap)}
 .vaga.alvo{border-color:var(--cor)}
@@ -58,13 +63,14 @@ button{background:none;border:0;cursor:pointer}
 .indice{position:absolute;right:0;top:0;background:rgba(13,24,40,.85);color:var(--lo);font-size:12px;padding:4px 9px;z-index:3}
 .qual{position:absolute;right:0;bottom:0;font-size:12px;padding:4px 9px;z-index:3;background:rgba(13,24,40,.88);border-left:1px solid var(--borda);border-top:1px solid var(--borda)}
 .qual.ok{color:var(--bom)} .qual.at{color:var(--atencao)} .qual.er{color:var(--critico)}
+.novo{position:absolute;left:0;bottom:0;font-size:12px;padding:4px 9px;z-index:3;background:var(--laranja);color:#0D1828;font-weight:600}
 .trab{position:absolute;inset:0;background:rgba(13,24,40,.9);display:grid;place-content:center;justify-items:center;gap:13px;z-index:4}
 .trab span{color:var(--md);font-size:13px}
 .pulso{width:120px;height:3px;background:var(--trilho);overflow:hidden}
 .pulso i{display:block;width:40%;height:100%;background:var(--laranja);animation:corre 1.1s infinite linear}
 @keyframes corre{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 
-.rodape{padding:13px 15px;display:flex;flex-direction:column;gap:10px}
+.rodape{padding:12px 14px;display:flex;flex-direction:column;gap:9px}
 .linha{display:flex;align-items:center;gap:10px}
 .tag{width:3px;height:17px;background:var(--cor);flex:none}
 .nome{flex:1;background:none;border:0;border-bottom:1px solid transparent;font-size:15px;font-weight:600;padding:1px 0;min-width:0}
@@ -79,24 +85,25 @@ select.cor{background:var(--page);border:1px solid var(--borda);color:var(--md);
 .passo button:hover{background:var(--alto);color:var(--hi)}
 .passo span{padding:0 9px;color:var(--md);font-size:13px;min-width:46px;text-align:center}
 .espaco{margin-left:auto}
-.bt.risco:hover{border-color:var(--critico);color:var(--critico);background:none}
-
 .nova{border:1px dashed var(--trilho);background:none;color:var(--lo);display:grid;place-content:center;justify-items:center;gap:9px;min-height:250px;font-size:14px}
 .nova:hover{border-color:var(--gap);color:var(--md)}
 .nova .cruz{font-size:22px;line-height:1}
 
-.pe{position:absolute;left:0;right:0;bottom:0;padding:14px 30px;background:linear-gradient(to top,var(--page) 72%,transparent);
+.pe{position:absolute;left:0;right:0;bottom:0;padding:13px 28px;background:linear-gradient(to top,var(--page) 72%,transparent);
   color:var(--lo);font-size:13px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .pe code{background:var(--card);border:1px solid var(--borda);padding:2px 7px;font-family:Consolas,monospace;font-size:12px;color:var(--hi)}
 .pe button{color:var(--lo);font-size:13px;border-bottom:1px solid transparent}
 .pe button:hover{color:var(--critico);border-bottom-color:var(--critico)}
+.medidor{display:flex;align-items:center;gap:8px}
+.barraTam{width:120px;height:5px;background:var(--trilho)}
+.barraTam i{display:block;height:100%;background:var(--bom)}
+.barraTam.at i{background:var(--atencao)} .barraTam.er i{background:var(--critico)}
 
-#recado{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(14px);background:var(--alto);
+#recado{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(14px);background:var(--alto);
   border:1px solid var(--gap);padding:11px 20px;font-size:14px;opacity:0;pointer-events:none;
-  transition:opacity .18s,transform .18s;z-index:90;max-width:min(780px,92vw);text-align:center}
+  transition:opacity .18s,transform .18s;z-index:95;max-width:min(800px,92vw);text-align:center}
 #recado.visivel{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* exibição */
 #tv{position:absolute;inset:0;background:#000;display:none}
 #tv.on{display:block}
 body.exibindo{cursor:none}
@@ -111,35 +118,42 @@ body.exibindo{cursor:none}
 #etiq.on{opacity:1}
 #etMarca{width:4px;height:27px;background:var(--laranja);flex:none}
 #etNome{font-size:23px;font-weight:600}
-#etPontos{display:flex;gap:7px}
+#etData{color:var(--lo);font-size:17px}
+#pontos{display:flex;gap:7px}
 .ponto{width:8px;height:8px;border-radius:50%;background:var(--lo);opacity:.45}
 .ponto.aceso{background:var(--hi);opacity:1}
+#sinal{position:absolute;right:40px;bottom:38px;z-index:20;display:flex;align-items:center;gap:9px;
+  color:var(--lo);font-size:15px;opacity:0;transition:opacity .3s}
+#sinal.on{opacity:1}
+#sinal i{width:8px;height:8px;border-radius:50%;background:var(--bom)}
 </style>
 </head>
 <body>
 
-<section id="estudio">
+<section id="app">
   <header class="topo">
     <i class="marca"></i>
     <h1>Dashboard Gerencial</h1>
     <span class="ciclo">ciclo de <b id="ciclo">0s</b></span>
+    <span class="conta" id="conta"><i class="pt"></i><span id="contaTxt">desconectado</span></span>
+    <button class="bt" id="btEntrar">Entrar com Google</button>
     <button class="bt" id="btTV" disabled>Ver na TV agora</button>
-    <button class="bt forte" id="btGerar" disabled>Gerar arquivo da TV</button>
+    <button class="bt forte" id="btPublicar" disabled>Publicar</button>
   </header>
 
   <div class="dica" id="dica">
-    <span id="dicaTexto"></span>
+    <span id="dicaTxt">carregando…</span>
     <span class="dir">
-      nitidez
-      <input type="range" id="nit" min="0" max="150" step="10" value="70">
-      <b id="nitVal" style="color:var(--md)">70</b>
+      nitidez <input type="range" id="nit" min="0" max="150" step="10" value="70"><b id="nitVal" style="color:var(--md)">70</b>
+      · qualidade <input type="range" id="qua" min="50" max="95" step="5" value="75"><b id="quaVal" style="color:var(--md)">75</b>
     </span>
   </div>
 
   <div class="painel"><div class="grade" id="grade"></div></div>
 
   <div class="pe">
-    <span>Melhor ganho de qualidade: <b style="color:var(--md)">F11</b> no Power BI antes do print, e Windows em escala <code>100%</code>. Print nativo em 1920×1080 dispensa qualquer tratamento.</span>
+    <span class="medidor">pacote <span class="barraTam" id="barraTam"><i style="width:0"></i></span> <b id="tam" style="color:var(--md)">—</b></span>
+    <span>Melhor captura: <b style="color:var(--md)">F11</b> no Power BI e Windows em escala <code>100%</code>.</span>
     <button id="btLimpar">Remover todos os prints</button>
   </div>
 </section>
@@ -148,7 +162,8 @@ body.exibindo{cursor:none}
   <div id="palco">
     <div id="camadas"></div>
     <div id="faixa"><div id="avanco"></div></div>
-    <div id="etiq"><i id="etMarca"></i><span id="etNome"></span><span id="etPontos"></span></div>
+    <div id="etiq"><i id="etMarca"></i><span id="etNome"></span><span id="etData"></span><span id="pontos"></span></div>
+    <div id="sinal"><i></i><span>atualizado agora</span></div>
   </div>
 </section>
 
@@ -156,35 +171,61 @@ body.exibindo{cursor:none}
 <input type="file" id="arq" accept="image/*" multiple hidden>
 
 <script>
+/* ══════════════════════════════════════════════════════════════
+   1. CONFIGURAÇÃO — preencha uma vez e nunca mais
+   ══════════════════════════════════════════════════════════════
+   firebaseConfig: Firebase → engrenagem → Configurações do projeto
+                   → Seus apps → app Web → Configuração do SDK.
+   Esse bloco NÃO é segredo. Quem protege os dados são as Regras
+   do Realtime Database, que só liberam os e-mails autorizados.   */
+const CONFIG = {
+  firebaseConfig: {
+    apiKey:            "AIzaSyBRSiPp93lbOunL5-FFehWKO1Zakc8sMcs",
+    authDomain:        "dashboard-gerencial-ntk.firebaseapp.com",
+    databaseURL:       "https://dashboard-gerencial-ntk-default-rtdb.firebaseio.com",
+    projectId:         "dashboard-gerencial-ntk",
+    storageBucket:     "dashboard-gerencial-ntk.firebasestorage.app",
+    messagingSenderId: "957756651350",
+    appId:             "1:957756651350:web:4bf7810a1a44adeec1c8f7"
+  },
+  caminho: "carrosseis/dashboard-gerencial",
+  limiteMB: 4                      // trava de segurança da franquia gratuita
+};
+
 const CORES = { "#FF7A1A":"laranja", "#22C3A7":"verde", "#8B7BE8":"roxo", "#3F90DA":"azul" };
 const PADRAO = [
-  { nome:"Overview",     cor:"#FF7A1A", segundos:25 },
-  { nome:"Meta e Canal", cor:"#FF7A1A", segundos:20 },
-  { nome:"Produto",      cor:"#22C3A7", segundos:20 },
-  { nome:"Cliente",      cor:"#8B7BE8", segundos:20 },
-  { nome:"Opera\u00E7\u00E3o", cor:"#3F90DA", segundos:20 }
+  { nome:"Overview", cor:"#FF7A1A", segundos:25 },
+  { nome:"Meta",     cor:"#FF7A1A", segundos:20 },
+  { nome:"Cliente",  cor:"#8B7BE8", segundos:20 },
+  { nome:"Produto",  cor:"#22C3A7", segundos:20 }
 ];
-const L = 1920, A = 1080, FUNDO = [0x0D,0x18,0x28];
+const L = 1920, A = 1080, FUNDO = 'rgb(13,24,40)';
+const SDK = "https://www.gstatic.com/firebasejs/10.12.5/";
 
-let vagas = [], sel = 0, bd = null, persistente = false, nitidez = 70;
+/* ══════════ estado ══════════ */
+let vagas = [], sel = 0, bd = null, persistente = false;
+let nitidez = 70, qualidade = 75;
+let fb = null, usuario = null, publicado = null, tamAtual = 0;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const idNovo = () => 'v' + Math.random().toString(36).slice(2,9);
+const configOk = () => !CONFIG.firebaseConfig.apiKey.startsWith('COLE') &&
+                       !CONFIG.firebaseConfig.databaseURL.startsWith('COLE');
 
 function falar(t){
   const r = $('recado'); r.innerHTML = t; r.classList.add('visivel');
-  clearTimeout(falar.t); falar.t = setTimeout(() => r.classList.remove('visivel'), 3600);
+  clearTimeout(falar.t); falar.t = setTimeout(() => r.classList.remove('visivel'), 4000);
 }
 
-/* ═══════════ armazenamento ═══════════ */
+/* ══════════ armazenamento local ══════════ */
 function abrirBanco(){
   return new Promise((ok,fa) => {
     if (!('indexedDB' in window)) return fa();
-    const r = indexedDB.open('estudio-tv',1);
+    const r = indexedDB.open('painel-tv-fb',1);
     r.onupgradeneeded = e => { const b = e.target.result;
       if (!b.objectStoreNames.contains('v')) b.createObjectStore('v',{keyPath:'id'});
       if (!b.objectStoreNames.contains('cfg')) b.createObjectStore('cfg',{keyPath:'k'}); };
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => fa(r.error);
+    r.onsuccess = () => ok(r.result); r.onerror = () => fa(r.error);
   });
 }
 function gravar(){
@@ -194,30 +235,23 @@ function gravar(){
     const st = t.objectStore('v'); st.clear();
     vagas.forEach((v,i) => st.put({ id:v.id, ordem:i, nome:v.nome, cor:v.cor, segundos:v.segundos,
       bruto:v.bruto||null, tratado:v.tratado||null, origL:v.origL||0, origA:v.origA||0,
-      cortou:!!v.cortou, quando:v.quando||null }));
-    t.objectStore('cfg').put({ k:'nitidez', v:nitidez });
+      cortou:!!v.cortou, quando:v.quando||null, sujo:!!v.sujo }));
+    t.objectStore('cfg').put({ k:'prefs', v:{ nitidez, qualidade } });
   } catch(e){ persistente = false; }
 }
-function lerTudo(){
+function lerLocal(){
   return new Promise(ok => {
     try{
       const t = bd.transaction(['v','cfg'],'readonly');
-      const a = t.objectStore('v').getAll();
-      const c = t.objectStore('cfg').get('nitidez');
-      a.onsuccess = () => { c.onsuccess = () => ok({ vagas:a.result.sort((x,y)=>x.ordem-y.ordem), nit:c.result?c.result.v:70 });
-                            c.onerror = () => ok({ vagas:a.result.sort((x,y)=>x.ordem-y.ordem), nit:70 }); };
-      a.onerror = () => ok({ vagas:[], nit:70 });
-    } catch(e){ ok({ vagas:[], nit:70 }); }
+      const a = t.objectStore('v').getAll(), c = t.objectStore('cfg').get('prefs');
+      a.onsuccess = () => { c.onsuccess = () => ok({ vagas:a.result.sort((x,y)=>x.ordem-y.ordem), prefs:c.result?c.result.v:null });
+                            c.onerror = () => ok({ vagas:a.result.sort((x,y)=>x.ordem-y.ordem), prefs:null }); };
+      a.onerror = () => ok({ vagas:[], prefs:null });
+    } catch(e){ ok({ vagas:[], prefs:null }); }
   });
 }
-const idNovo = () => 'v' + Math.random().toString(36).slice(2,9);
 
-/* ═══════════ TRATAMENTO DA IMAGEM ═══════════
-   1. corta a rebarba lisa em volta do conteúdo
-   2. amplia para 1920×1080 com interpolação de alta qualidade
-   3. máscara de nitidez para recuperar a borda do texto
-   Nenhum pixel do conteúdo é reposicionado ou recolorido além disso. */
-
+/* ══════════ tratamento da imagem ══════════ */
 function cortarRebarba(img){
   const c = document.createElement('canvas');
   c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -227,111 +261,83 @@ function cortarRebarba(img){
   let d;
   try { d = ctx.getImageData(0,0,c.width,c.height).data; } catch(e){ return { canvas:c, cortou:false }; }
   const w = c.width, h = c.height, tol = 18;
-  const px = (x,y) => { const i = (y*w+x)*4; return [d[i],d[i+1],d[i+2]]; };
+  const px = (x,y) => { const i=(y*w+x)*4; return [d[i],d[i+1],d[i+2]]; };
   const ig = (a,b) => Math.abs(a[0]-b[0])<=tol && Math.abs(a[1]-b[1])<=tol && Math.abs(a[2]-b[2])<=tol;
   const base = px(0,0);
-  const lisaL = y => { for (let x=0;x<w;x+=2) if (!ig(px(x,y),base)) return false; return true; };
-  const lisaC = x => { for (let y=0;y<h;y+=2) if (!ig(px(x,y),base)) return false; return true; };
+  const lL = y => { for (let x=0;x<w;x+=2) if (!ig(px(x,y),base)) return false; return true; };
+  const lC = x => { for (let y=0;y<h;y+=2) if (!ig(px(x,y),base)) return false; return true; };
   let t=0,b=h-1,e=0,r=w-1;
-  while (t<b && lisaL(t)) t++;
-  while (b>t && lisaL(b)) b--;
-  while (e<r && lisaC(e)) e++;
-  while (r>e && lisaC(r)) r--;
-  const nl = r-e+1, na = b-t+1;
-  if (nl < 60 || na < 60) return { canvas:c, cortou:false };
+  while (t<b && lL(t)) t++;
+  while (b>t && lL(b)) b--;
+  while (e<r && lC(e)) e++;
+  while (r>e && lC(r)) r--;
+  const nl=r-e+1, na=b-t+1;
+  if (nl<60 || na<60) return { canvas:c, cortou:false };
   const rec = document.createElement('canvas');
-  rec.width = nl; rec.height = na;
+  rec.width=nl; rec.height=na;
   rec.getContext('2d').drawImage(c, e,t,nl,na, 0,0,nl,na);
-  return { canvas:rec, cortou:(nl !== w || na !== h) };
+  return { canvas:rec, cortou:(nl!==w || na!==h) };
 }
-
-function mascaraNitidez(ctx, w, h, forca){
+function mascaraNitidez(ctx,w,h,forca){
   if (forca <= 0 || !ctx.getImageData || !ctx.putImageData) return false;
-  let img;
-  try { img = ctx.getImageData(0,0,w,h); } catch(e){ return false; }
-  const d = img.data;
-  const n = d.length;
+  let img; try { img = ctx.getImageData(0,0,w,h); } catch(e){ return false; }
+  const d = img.data, n = d.length;
   const tmp = new Uint8ClampedArray(n), bl = new Uint8ClampedArray(n);
-  for (let y=0;y<h;y++){
-    const base = y*w;
-    for (let x=0;x<w;x++){
-      const i = (base+x)*4;
-      const a = (base + (x>0?x-1:x))*4, b = (base + (x<w-1?x+1:x))*4;
-      tmp[i]   = (d[a]  +d[i]  +d[b])/3;
-      tmp[i+1] = (d[a+1]+d[i+1]+d[b+1])/3;
-      tmp[i+2] = (d[a+2]+d[i+2]+d[b+2])/3;
-    }
-  }
-  for (let y=0;y<h;y++){
-    const y0 = (y>0?y-1:y)*w, y2 = (y<h-1?y+1:y)*w, yc = y*w;
-    for (let x=0;x<w;x++){
-      const i = (yc+x)*4, a = (y0+x)*4, b = (y2+x)*4;
-      bl[i]   = (tmp[a]  +tmp[i]  +tmp[b])/3;
-      bl[i+1] = (tmp[a+1]+tmp[i+1]+tmp[b+1])/3;
-      bl[i+2] = (tmp[a+2]+tmp[i+2]+tmp[b+2])/3;
-    }
-  }
-  for (let i=0;i<n;i+=4){
-    for (let c=0;c<3;c++){
-      const v = d[i+c] + forca*(d[i+c]-bl[i+c]);
-      d[i+c] = v < 0 ? 0 : (v > 255 ? 255 : v);
-    }
+  for (let y=0;y<h;y++){ const base=y*w;
+    for (let x=0;x<w;x++){ const i=(base+x)*4,
+      a=(base+(x>0?x-1:x))*4, b=(base+(x<w-1?x+1:x))*4;
+      tmp[i]=(d[a]+d[i]+d[b])/3; tmp[i+1]=(d[a+1]+d[i+1]+d[b+1])/3; tmp[i+2]=(d[a+2]+d[i+2]+d[b+2])/3; } }
+  for (let y=0;y<h;y++){ const y0=(y>0?y-1:y)*w, y2=(y<h-1?y+1:y)*w, yc=y*w;
+    for (let x=0;x<w;x++){ const i=(yc+x)*4, a=(y0+x)*4, b=(y2+x)*4;
+      bl[i]=(tmp[a]+tmp[i]+tmp[b])/3; bl[i+1]=(tmp[a+1]+tmp[i+1]+tmp[b+1])/3; bl[i+2]=(tmp[a+2]+tmp[i+2]+tmp[b+2])/3; } }
+  for (let i=0;i<n;i+=4) for (let c=0;c<3;c++){
+    const v = d[i+c] + forca*(d[i+c]-bl[i+c]);
+    d[i+c] = v<0?0:(v>255?255:v);
   }
   ctx.putImageData(img,0,0);
   return true;
 }
-
-function paraBlob(canvas){
+function paraBlob(canvas, tipo, q){
   return new Promise(ok => {
-    let f = false; const fim = b => { if (!f){ f = true; ok(b); } };
-    try { canvas.toBlob(fim,'image/png'); } catch(e){ fim(null); }
+    let f=false; const fim = b => { if(!f){ f=true; ok(b); } };
+    try { canvas.toBlob(fim, tipo||'image/png', q); } catch(e){ fim(null); }
     setTimeout(() => fim(null), 6000);
   });
 }
-
-async function tratar(brutoBlob){
-  const u = URL.createObjectURL(brutoBlob);
-  const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
-  if (!img){ URL.revokeObjectURL(u); return null; }
-  const origL = img.naturalWidth, origA = img.naturalHeight;
-
-  const { canvas:cortado, cortou } = cortarRebarba(img);
-  URL.revokeObjectURL(u);
-
+function desenhar1080(cortado){
   const alvo = document.createElement('canvas');
   alvo.width = L; alvo.height = A;
   const ctx = alvo.getContext('2d');
-  ctx.fillStyle = 'rgb(' + FUNDO.join(',') + ')';
-  ctx.fillRect(0,0,L,A);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
+  ctx.fillStyle = FUNDO; ctx.fillRect(0,0,L,A);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const f = Math.min(L/cortado.width, A/cortado.height);
   const dw = Math.round(cortado.width*f), dh = Math.round(cortado.height*f);
   const dx = Math.round((L-dw)/2), dy = Math.round((A-dh)/2);
-
   if (f > 1.25){
-    // ampliação em dois passos preserva mais detalhe que um salto único
     const meio = document.createElement('canvas');
     meio.width = Math.round(cortado.width*Math.sqrt(f));
     meio.height = Math.round(cortado.height*Math.sqrt(f));
     const mc = meio.getContext('2d');
     mc.imageSmoothingEnabled = true; mc.imageSmoothingQuality = 'high';
     mc.drawImage(cortado,0,0,meio.width,meio.height);
-    ctx.drawImage(meio, dx,dy,dw,dh);
-  } else {
-    ctx.drawImage(cortado, dx,dy,dw,dh);
-  }
-
-  const nitOk = nitidez > 0 ? mascaraNitidez(ctx, L, A, nitidez/100) : true;
-
-  const blob = await paraBlob(alvo);
-  return { blob, origL, origA, cortou, fator:f, nitOk };
+    ctx.drawImage(meio,dx,dy,dw,dh);
+  } else ctx.drawImage(cortado,dx,dy,dw,dh);
+  return { canvas:alvo, ctx, fator:f };
 }
-
-async function processar(indice, brutoBlob){
-  const v = vagas[indice];
-  if (!v) return;
+async function tratar(brutoBlob){
+  const u = URL.createObjectURL(brutoBlob);
+  const img = await new Promise(ok => { const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=u; });
+  if (!img){ URL.revokeObjectURL(u); return null; }
+  const origL = img.naturalWidth, origA = img.naturalHeight;
+  const { canvas:cortado, cortou } = cortarRebarba(img);
+  URL.revokeObjectURL(u);
+  const { canvas, ctx, fator } = desenhar1080(cortado);
+  if (nitidez > 0) mascaraNitidez(ctx, L, A, nitidez/100);
+  const blob = await paraBlob(canvas);
+  return { blob, origL, origA, cortou, fator };
+}
+async function processar(i, brutoBlob){
+  const v = vagas[i]; if (!v) return;
   v.trabalhando = true; pintar();
   const r = await tratar(brutoBlob || v.bruto);
   v.trabalhando = false;
@@ -339,11 +345,11 @@ async function processar(indice, brutoBlob){
   if (brutoBlob) v.bruto = brutoBlob;
   if (v.url) URL.revokeObjectURL(v.url);
   v.tratado = r.blob; v.url = URL.createObjectURL(r.blob);
-  v.origL = r.origL; v.origA = r.origA; v.cortou = r.cortou; v.fator = r.fator; v.nitOk = r.nitOk;
+  v.origL = r.origL; v.origA = r.origA; v.cortou = r.cortou; v.fator = r.fator;
   if (brutoBlob) v.quando = Date.now();
-  gravar(); pintar();
+  v.sujo = true;
+  gravar(); pintar(); medir();
 }
-
 async function receber(blobs, inicio){
   let i = inicio, n = 0;
   for (const b of blobs){
@@ -352,12 +358,44 @@ async function receber(blobs, inicio){
     await processar(i, b); n++; i++;
   }
   if (!n) return;
-  sel = Math.min(i, vagas.length-1);
-  pintar();
-  falar(n + ' print tratado e pronto. Rebarba cortada, ampliado para 1920\u00D71080 e com nitidez aplicada.');
+  sel = Math.min(i, vagas.length-1); pintar();
+  falar(n + ' print tratado. Clique em <b>Publicar</b> para mandar \u00E0s TVs.');
 }
 
-/* ═══════════ tela ═══════════ */
+/* ══════════ medidor do pacote ══════════ */
+async function jpegDe(blob, q){
+  const u = URL.createObjectURL(blob);
+  const img = await new Promise(ok => { const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=u; });
+  URL.revokeObjectURL(u);
+  if (!img) return null;
+  const c = document.createElement('canvas');
+  c.width = L; c.height = A;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = FUNDO; ctx.fillRect(0,0,L,A);
+  ctx.drawImage(img,0,0,L,A);
+  return c.toDataURL('image/jpeg', q/100);
+}
+let medirTimer = null;
+function medir(){
+  clearTimeout(medirTimer);
+  medirTimer = setTimeout(async () => {
+    const prontas = vagas.filter(v => v.tratado);
+    if (!prontas.length){ tamAtual = 0; mostrarTam(); return; }
+    let soma = 0;
+    for (const v of prontas){ const d = await jpegDe(v.tratado, qualidade); if (d) soma += d.length; }
+    tamAtual = soma / 1048576;
+    mostrarTam();
+  }, 350);
+}
+function mostrarTam(){
+  const b = $('barraTam'), pct = Math.min(100, tamAtual/CONFIG.limiteMB*100);
+  b.firstElementChild.style.width = pct + '%';
+  b.className = 'barraTam' + (pct > 100 ? ' er' : (pct > 75 ? ' at' : ''));
+  $('tam').textContent = tamAtual ? tamAtual.toFixed(2) + ' MB de ' + CONFIG.limiteMB : '\u2014';
+  $('tam').style.color = pct > 100 ? 'var(--critico)' : (pct > 75 ? 'var(--atencao)' : 'var(--md)');
+}
+
+/* ══════════ tela ══════════ */
 function avaliar(v){
   if (!v.tratado) return null;
   const f = v.fator || 1;
@@ -366,123 +404,113 @@ function avaliar(v){
   if (f <= 1.9)  return { c:'at', t:'ampliado ' + f.toFixed(2) + '\u00D7' };
   return { c:'er', t:'ampliado ' + f.toFixed(2) + '\u00D7' };
 }
-
 function pintar(){
-  const grade = $('grade');
-  grade.innerHTML = '';
-
+  const g = $('grade'); g.innerHTML = '';
   vagas.forEach((v,i) => {
     const el = document.createElement('article');
-    el.className = 'vaga' + (i === sel ? ' alvo' : '');
+    el.className = 'vaga' + (i===sel ? ' alvo' : '');
     el.style.setProperty('--cor', v.cor);
-
-    const m = document.createElement('div');
-    m.className = 'moldura';
+    const m = document.createElement('div'); m.className = 'moldura';
     if (v.url){
       const im = document.createElement('img'); im.src = v.url; im.alt = v.nome; m.appendChild(im);
       const q = avaliar(v);
-      if (q) m.insertAdjacentHTML('beforeend','<span class="qual ' + q.c + '">' + q.t + '</span>');
+      if (q) m.insertAdjacentHTML('beforeend','<span class="qual '+q.c+'">'+q.t+'</span>');
+      if (v.sujo) m.insertAdjacentHTML('beforeend','<span class="novo">n\u00E3o publicado</span>');
     } else {
-      m.insertAdjacentHTML('beforeend',
-        '<div class="vazia"><i class="ic"></i><span>Cole o print com Ctrl+V<br>ou solte o arquivo aqui</span></div>');
+      m.insertAdjacentHTML('beforeend','<div class="vazia"><i class="ic"></i><span>Cole o print com Ctrl+V<br>ou solte o arquivo aqui</span></div>');
     }
-    m.insertAdjacentHTML('beforeend','<span class="indice">' + (i+1) + '</span>');
-    if (i === sel) m.insertAdjacentHTML('beforeend','<span class="pronta">pronta para colar</span>');
-    if (v.trabalhando) m.insertAdjacentHTML('beforeend',
-      '<div class="trab"><span class="pulso"><i></i></span><span>cortando e ampliando\u2026</span></div>');
+    m.insertAdjacentHTML('beforeend','<span class="indice">'+(i+1)+'</span>');
+    if (i===sel) m.insertAdjacentHTML('beforeend','<span class="pronta">pronta para colar</span>');
+    if (v.trabalhando) m.insertAdjacentHTML('beforeend','<div class="trab"><span class="pulso"><i></i></span><span>tratando\u2026</span></div>');
     m.onclick = () => { sel = i; pintar(); $('arq').click(); };
-
     ['dragenter','dragover'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.add('arrasta'); }));
     ['dragleave','drop'].forEach(ev => el.addEventListener(ev, () => el.classList.remove('arrasta')));
-    el.addEventListener('drop', e => { e.preventDefault();
-      receber([...e.dataTransfer.files].filter(f => f.type.startsWith('image/')), i); });
+    el.addEventListener('drop', e => { e.preventDefault(); receber([...e.dataTransfer.files], i); });
 
-    const rp = document.createElement('div');
-    rp.className = 'rodape';
-    const l1 = document.createElement('div');
-    l1.className = 'linha';
+    const rp = document.createElement('div'); rp.className = 'rodape';
+    const l1 = document.createElement('div'); l1.className = 'linha';
     l1.innerHTML = '<i class="tag"></i>';
     const nm = document.createElement('input');
     nm.className = 'nome'; nm.value = v.nome; nm.spellcheck = false;
-    nm.onchange = () => { v.nome = nm.value.trim() || v.nome; gravar(); pintar(); };
+    nm.onchange = () => { v.nome = nm.value.trim() || v.nome; v.sujo = true; gravar(); pintar(); };
     nm.onkeydown = e => { if (e.key === 'Enter') nm.blur(); };
     l1.appendChild(nm);
-    const sc = document.createElement('select');
-    sc.className = 'cor';
-    Object.keys(CORES).forEach(c => {
-      const o = document.createElement('option'); o.value = c; o.textContent = CORES[c];
-      if (v.cor === c) o.selected = true; sc.appendChild(o);
-    });
-    sc.onchange = () => { v.cor = sc.value; gravar(); pintar(); };
-    l1.appendChild(sc);
-    rp.appendChild(l1);
+    const sc = document.createElement('select'); sc.className = 'cor';
+    Object.keys(CORES).forEach(c => { const o = document.createElement('option');
+      o.value = c; o.textContent = CORES[c]; if (v.cor === c) o.selected = true; sc.appendChild(o); });
+    sc.onchange = () => { v.cor = sc.value; v.sujo = true; gravar(); pintar(); };
+    l1.appendChild(sc); rp.appendChild(l1);
 
-    const mt = document.createElement('div');
-    mt.className = 'meta';
+    const mt = document.createElement('div'); mt.className = 'meta';
     if (v.tratado){
-      const p = ['<span>print ' + v.origL + '\u00D7' + v.origA + (v.cortou ? ' \u00B7 rebarba cortada' : '') + '</span>'];
-      p.push('<span>\u2192 1920\u00D71080</span>');
-      if (v.quando) p.push('<span>' + new Date(v.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) + '</span>');
-      if ((v.fator||1) > 1.9) p.push('<span class="at">capture em tela cheia para ganho real</span>');
+      const p = ['<span>print '+v.origL+'\u00D7'+v.origA+(v.cortou?' \u00B7 rebarba cortada':'')+'</span>','<span>\u2192 1920\u00D71080</span>'];
+      if (v.quando) p.push('<span>'+new Date(v.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>');
+      if ((v.fator||1) > 1.9) p.push('<span class="at">capture em tela cheia</span>');
       mt.innerHTML = p.join('<span>\u00B7</span>');
-    } else {
-      mt.innerHTML = '<span>sem print</span>';
-    }
+    } else mt.innerHTML = '<span>sem print</span>';
     rp.appendChild(mt);
 
-    const ac = document.createElement('div');
-    ac.className = 'acoes';
+    const ac = document.createElement('div'); ac.className = 'acoes';
     ac.innerHTML =
-      '<div class="passo"><button data-a="menos">\u2212</button><span>' + v.segundos + 's</span><button data-a="mais">+</button></div>' +
+      '<div class="passo"><button data-a="menos">\u2212</button><span>'+v.segundos+'s</span><button data-a="mais">+</button></div>' +
       (v.bruto ? '<button class="bt peq" data-a="retratar">Retratar</button>' : '') +
-      '<button class="bt peq" data-a="antes"' + (i===0?' disabled':'') + '>\u25C0</button>' +
-      '<button class="bt peq" data-a="depois"' + (i===vagas.length-1?' disabled':'') + '>\u25B6</button>' +
+      '<button class="bt peq" data-a="antes"'+(i===0?' disabled':'')+'>\u25C0</button>' +
+      '<button class="bt peq" data-a="depois"'+(i===vagas.length-1?' disabled':'')+'>\u25B6</button>' +
       '<button class="bt peq risco espaco" data-a="del">\u00D7</button>';
     ac.onclick = e => {
       const a = e.target.dataset.a; if (!a) return;
-      if (a === 'menos') v.segundos = Math.max(5, v.segundos-5);
-      if (a === 'mais')  v.segundos = Math.min(120, v.segundos+5);
-      if (a === 'retratar') return processar(i, null);
-      if (a === 'antes'){ vagas.splice(i-1,0,vagas.splice(i,1)[0]); sel = i-1; }
-      if (a === 'depois'){ vagas.splice(i+1,0,vagas.splice(i,1)[0]); sel = i+1; }
-      if (a === 'del'){ if (v.url) URL.revokeObjectURL(v.url); vagas.splice(i,1); sel = Math.max(0,Math.min(sel,vagas.length-1)); }
-      gravar(); pintar();
+      if (a==='menos') { v.segundos = Math.max(5, v.segundos-5); v.sujo = true; }
+      if (a==='mais')  { v.segundos = Math.min(120, v.segundos+5); v.sujo = true; }
+      if (a==='retratar') return processar(i, null);
+      if (a==='antes'){ vagas.splice(i-1,0,vagas.splice(i,1)[0]); sel=i-1; vagas.forEach(x=>x.sujo=true); }
+      if (a==='depois'){ vagas.splice(i+1,0,vagas.splice(i,1)[0]); sel=i+1; vagas.forEach(x=>x.sujo=true); }
+      if (a==='del'){ if (v.url) URL.revokeObjectURL(v.url); vagas.splice(i,1); sel=Math.max(0,Math.min(sel,vagas.length-1)); }
+      gravar(); pintar(); medir();
     };
     rp.appendChild(ac);
-
-    el.appendChild(m); el.appendChild(rp);
-    grade.appendChild(el);
+    el.appendChild(m); el.appendChild(rp); g.appendChild(el);
   });
 
   const nv = document.createElement('button');
   nv.className = 'nova';
   nv.innerHTML = '<span class="cruz">+</span><span>Adicionar p\u00E1gina</span>';
-  nv.onclick = () => {
-    const cs = Object.keys(CORES);
-    vagas.push({ id:idNovo(), nome:'Nova p\u00E1gina', cor:cs[vagas.length % cs.length], segundos:20 });
-    sel = vagas.length-1; gravar(); pintar();
-  };
-  grade.appendChild(nv);
+  nv.onclick = () => { const cs = Object.keys(CORES);
+    vagas.push({ id:idNovo(), nome:'Nova p\u00E1gina', cor:cs[vagas.length%cs.length], segundos:20, sujo:true });
+    sel = vagas.length-1; gravar(); pintar(); };
+  g.appendChild(nv);
 
   const prontas = vagas.filter(v => v.tratado);
-  $('ciclo').textContent = prontas.reduce((s,v) => s+v.segundos, 0) + 's';
-  $('btTV').disabled = !prontas.length;
-  $('btGerar').disabled = !prontas.length;
+  $('ciclo').textContent = prontas.reduce((s,v)=>s+v.segundos,0) + 's';
+  $('btTV').disabled = !(prontas.length || (publicado && publicado.paineis && publicado.paineis.length));
+  $('btPublicar').disabled = !prontas.length || !usuario || !fb;
+  atualizarDica();
+}
 
-  const d = $('dica');
-  const ruins = prontas.filter(v => (v.fator||1) > 1.9).length;
-  d.classList.remove('alerta');
-  if (!persistente){
+function atualizarDica(){
+  const d = $('dica'), t = $('dicaTxt');
+  d.classList.remove('alerta','erro');
+  const pendentes = vagas.filter(v => v.sujo && v.tratado).length;
+  if (!configOk()){
+    d.classList.add('erro');
+    t.innerHTML = '<b>Firebase n\u00E3o configurado.</b> Preencha o bloco CONFIG no topo do arquivo. Sem isso o est\u00FAdio funciona, mas <b>Publicar</b> fica desligado.';
+  } else if (!fb){
+    d.classList.add('erro');
+    t.innerHTML = '<b>N\u00E3o consegui carregar o Firebase.</b> Verifique a conex\u00E3o e se o dom\u00EDnio est\u00E1 em Authentication \u2192 Settings \u2192 Authorized domains.';
+  } else if (!usuario){
     d.classList.add('alerta');
-    $('dicaTexto').innerHTML = '<b>Este navegador n\u00E3o guarda dados.</b> Os prints somem ao recarregar. Gere o arquivo da TV antes de fechar.';
-  } else if (ruins){
+    t.innerHTML = '<b>Entre com o Google</b> para ver o que est\u00E1 publicado e para poder publicar.';
+  } else if (pendentes){
     d.classList.add('alerta');
-    $('dicaTexto').innerHTML = '<b>' + ruins + ' print sendo ampliado mais de 1,9\u00D7.</b> O tratamento ajuda, mas capturar em tela cheia resolve de verdade.';
+    t.innerHTML = '<b>' + pendentes + ' altera\u00E7\u00E3o ainda n\u00E3o publicada.</b> As TVs continuam mostrando a vers\u00E3o anterior at\u00E9 voc\u00EA clicar em Publicar.';
+  } else if (publicado){
+    t.innerHTML = 'Publicado em <b>' + esc(publicado.atualizadoEm || '\u2014') + '</b> por ' + esc(publicado.por || '\u2014') +
+      ' \u00B7 as TVs com o link aberto recebem a pr\u00F3xima publica\u00E7\u00E3o em segundos.';
   } else {
-    $('dicaTexto').innerHTML = 'Cole o print com <kbd>Ctrl</kbd>+<kbd>V</kbd> na vaga marcada \u2014 a rebarba \u00E9 cortada, a imagem vai para 1920\u00D71080 e ganha nitidez. Depois clique em <b>Gerar arquivo da TV</b>.';
+    t.innerHTML = 'Cole o print com <kbd>Ctrl</kbd>+<kbd>V</kbd> na vaga marcada. Depois clique em <b>Publicar</b>.';
   }
 }
 
+/* ══════════ entrada ══════════ */
 addEventListener('paste', e => {
   const f = document.activeElement;
   if (f && (f.tagName === 'INPUT' || f.tagName === 'TEXTAREA')) return;
@@ -492,73 +520,175 @@ addEventListener('paste', e => {
   receber(it.map(i => i.getAsFile()).filter(Boolean), sel);
 });
 ['dragover','drop'].forEach(ev => addEventListener(ev, e => e.preventDefault()));
-$('arq').onchange = e => { receber([...e.target.files], sel); e.target.value = ''; };
+$('arq').onchange = e => { receber([...e.target.files], sel); e.target.value=''; };
 $('btLimpar').onclick = () => {
   vagas.forEach(v => { if (v.url) URL.revokeObjectURL(v.url);
-    delete v.url; delete v.bruto; delete v.tratado; delete v.quando; delete v.origL; delete v.origA; delete v.fator; });
-  gravar(); pintar(); falar('Prints removidos. As vagas continuam.');
+    delete v.url; delete v.bruto; delete v.tratado; delete v.quando; delete v.origL; delete v.origA; delete v.fator; v.sujo = true; });
+  gravar(); pintar(); medir(); falar('Prints removidos localmente. As TVs s\u00F3 mudam quando voc\u00EA publicar.');
 };
 $('nit').oninput = e => { nitidez = +e.target.value; $('nitVal').textContent = nitidez; };
-$('nit').onchange = async () => {
-  gravar();
-  const alvos = vagas.map((v,i) => v.bruto ? i : -1).filter(i => i >= 0);
+$('nit').onchange = async () => { gravar();
+  const alvos = vagas.map((v,i) => v.bruto ? i : -1).filter(i => i>=0);
   if (!alvos.length) return;
-  falar('Reaplicando nitidez em ' + alvos.length + ' print\u2026');
+  falar('Reaplicando nitidez\u2026');
   for (const i of alvos) await processar(i, null);
   falar('Nitidez reaplicada.');
 };
+$('qua').oninput = e => { qualidade = +e.target.value; $('quaVal').textContent = qualidade; };
+$('qua').onchange = () => { gravar(); medir(); };
 
-/* ═══════════ exibição local ═══════════ */
+/* ══════════ Firebase ══════════ */
+async function ligarFirebase(){
+  if (!configOk()) return null;
+  try{
+    const [{ initializeApp }, auth, db] = await Promise.all([
+      import(SDK + 'firebase-app.js'),
+      import(SDK + 'firebase-auth.js'),
+      import(SDK + 'firebase-database.js')
+    ]);
+    const app = initializeApp(CONFIG.firebaseConfig);
+    return {
+      app,
+      auth: auth.getAuth(app),
+      a: auth,
+      db: db.getDatabase(app),
+      d: db
+    };
+  } catch(e){ console.error('firebase', e); return null; }
+}
+
+$('btEntrar').onclick = async () => {
+  if (!fb) return;
+  if (usuario){
+    await fb.a.signOut(fb.auth);
+    return;
+  }
+  try{
+    const p = new fb.a.GoogleAuthProvider();
+    await fb.a.signInWithPopup(fb.auth, p);
+  } catch(e){
+    if (String(e.code||'').includes('popup')){
+      try { await fb.a.signInWithRedirect(fb.auth, new fb.a.GoogleAuthProvider()); return; } catch(_){}
+    }
+    falar('Login falhou: ' + esc(e.message || e));
+  }
+};
+
+function mostrarConta(){
+  const c = $('conta');
+  c.classList.toggle('on', !!usuario);
+  $('contaTxt').textContent = usuario ? usuario.email : 'desconectado';
+  $('btEntrar').textContent = usuario ? 'Sair' : 'Entrar com Google';
+}
+
+async function publicar(){
+  const prontas = vagas.filter(v => v.tratado);
+  if (!prontas.length || !fb || !usuario) return;
+  $('btPublicar').disabled = true;
+  falar('Comprimindo e enviando\u2026');
+  try{
+    const paineis = [];
+    for (const v of prontas){
+      const img = await jpegDe(v.tratado, qualidade);
+      if (!img) throw new Error('falha ao comprimir ' + v.nome);
+      paineis.push({ nome:v.nome, cor:v.cor, segundos:v.segundos, img });
+    }
+    const pacote = {
+      versao: 2,
+      atualizadoEm: new Date().toLocaleString('pt-BR'),
+      carimbo: Date.now(),
+      por: usuario.email,
+      paineis
+    };
+    const mb = JSON.stringify(pacote).length / 1048576;
+    if (mb > CONFIG.limiteMB){
+      falar('Pacote de ' + mb.toFixed(2) + ' MB passa do limite de ' + CONFIG.limiteMB +
+            ' MB. Baixe a qualidade no rodap\u00E9 e tente de novo.');
+      $('btPublicar').disabled = false; return;
+    }
+    await fb.d.set(fb.d.ref(fb.db, CONFIG.caminho), pacote);
+    vagas.forEach(v => v.sujo = false);
+    gravar(); pintar();
+    falar('Publicado \u00B7 ' + paineis.length + ' pain\u00E9is \u00B7 ' + mb.toFixed(2) + ' MB. As TVs atualizam em segundos.');
+  } catch(e){
+    const m = String(e.message || e);
+    falar(m.toLowerCase().includes('permission')
+      ? 'O banco recusou a escrita. Confira nas Regras se <b>' + esc(usuario.email) + '</b> est\u00E1 no <code>.write</code>.'
+      : 'N\u00E3o consegui publicar: ' + esc(m));
+    $('btPublicar').disabled = false;
+  }
+}
+$('btPublicar').onclick = publicar;
+
+/* ══════════ exibição ══════════ */
 let fila = [], atual = 0, t0 = 0, dec = 0, raf = null, tEt = null;
 const exibindo = () => document.body.classList.contains('exibindo');
 function escala(){
   const s = Math.min(innerWidth/L, innerHeight/A);
   const f = Date.now()/420000*Math.PI*2;
-  const dx = Math.round(Math.sin(f)*3), dy = Math.round(Math.cos(f*0.73)*3);
-  $('palco').style.transform = 'translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
+  $('palco').style.transform = 'translate(-50%,-50%) translate(' +
+    Math.round(Math.sin(f)*3) + 'px,' + Math.round(Math.cos(f*0.73)*3) + 'px) scale(' + s + ')';
 }
 addEventListener('resize', () => { if (exibindo()) escala(); });
 setInterval(() => { if (exibindo()) escala(); }, 20000);
 
-async function verTV(){
-  fila = vagas.filter(v => v.url);
-  if (!fila.length) return;
-  $('camadas').innerHTML = ''; $('etPontos').innerHTML = '';
-  fila.forEach(v => {
+function fonteDaTV(){
+  if (publicado && publicado.paineis && publicado.paineis.length)
+    return publicado.paineis.map(p => ({ nome:p.nome, cor:p.cor, segundos:p.segundos, src:p.img }));
+  return vagas.filter(v => v.url).map(v => ({ nome:v.nome, cor:v.cor, segundos:v.segundos, src:v.url }));
+}
+function montarCamadas(manterIndice){
+  const antes = fila.length ? fila[atual].nome : null;
+  fila = fonteDaTV();
+  $('camadas').innerHTML = ''; $('pontos').innerHTML = '';
+  fila.forEach(p => {
     const c = document.createElement('div'); c.className = 'camada';
-    const im = document.createElement('img'); im.src = v.url; im.draggable = false;
+    const im = new Image(); im.src = p.src; im.draggable = false;
     c.appendChild(im); $('camadas').appendChild(c);
-    const p = document.createElement('i'); p.className = 'ponto'; $('etPontos').appendChild(p);
+    const d = document.createElement('i'); d.className = 'ponto'; $('pontos').appendChild(d);
   });
-  $('estudio').style.display = 'none';
+  let i = 0;
+  if (manterIndice && antes){
+    const k = fila.findIndex(p => p.nome === antes);
+    i = k >= 0 ? k : Math.min(atual, fila.length-1);
+  }
+  ir(i);
+}
+async function verTV(){
+  if (!fonteDaTV().length) return;
+  montarCamadas(false);
+  $('app').style.display = 'none';
   $('tv').classList.add('on');
   document.body.classList.add('exibindo');
   try { await document.documentElement.requestFullscreen(); } catch(e){}
   try { if ('wakeLock' in navigator) verTV.trava = await navigator.wakeLock.request('screen'); } catch(e){}
-  escala(); ir(0); cancelAnimationFrame(raf); girar();
+  escala(); cancelAnimationFrame(raf); girar();
 }
-function sair(){
+function sairTV(){
   cancelAnimationFrame(raf); raf = null; clearTimeout(tEt);
   try { if (verTV.trava){ verTV.trava.release(); verTV.trava = null; } } catch(e){}
   if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   $('tv').classList.remove('on');
   document.body.classList.remove('exibindo');
-  $('estudio').style.display = 'flex';
+  $('app').style.display = 'flex';
   pintar();
 }
 function ir(i){
+  if (!fila.length) return;
   atual = (i + fila.length) % fila.length;
-  const v = fila[atual];
-  [...$('camadas').children].forEach((c,k) => c.classList.toggle('ativa', k === atual));
-  [...$('etPontos').children].forEach((p,k) => p.classList.toggle('aceso', k === atual));
-  $('avanco').style.background = v.cor; $('etMarca').style.background = v.cor;
-  $('etNome').textContent = v.nome;
+  const p = fila[atual];
+  [...$('camadas').children].forEach((c,k) => c.classList.toggle('ativa', k===atual));
+  [...$('pontos').children].forEach((d,k) => d.classList.toggle('aceso', k===atual));
+  $('avanco').style.background = p.cor; $('etMarca').style.background = p.cor;
+  $('etNome').textContent = p.nome;
+  $('etData').textContent = publicado ? 'publicado ' + (publicado.atualizadoEm||'') : '';
   $('etiq').classList.add('on');
   clearTimeout(tEt); tEt = setTimeout(() => $('etiq').classList.remove('on'), 3500);
   dec = 0; t0 = performance.now();
 }
 function girar(){
   raf = requestAnimationFrame(girar);
+  if (!fila.length) return;
   const a = performance.now(); dec += a - t0; t0 = a;
   const dur = (fila[atual].segundos||20)*1000;
   $('avanco').style.width = Math.min(100, dec/dur*100) + '%';
@@ -569,107 +699,68 @@ addEventListener('keydown', e => {
   if (!exibindo()) return;
   if (e.key === 'ArrowRight') ir(atual+1);
   else if (e.key === 'ArrowLeft') ir(atual-1);
-  else if (e.key === 'Escape') sair();
+  else if (e.key === 'Escape') sairTV();
 });
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && exibindo()) sair(); });
-
-/* ═══════════ gerar o arquivo da TV ═══════════ */
-function dataURL(blob){
-  return new Promise((ok,fa) => {
-    const r = new FileReader();
-    r.onload = () => ok(String(r.result));
-    r.onerror = () => fa(new Error('leitura'));
-    r.readAsDataURL(blob);
-  });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && exibindo()) sairTV(); });
+document.addEventListener('visibilitychange', async () => {
+  if (!document.hidden && exibindo()){
+    try { if ('wakeLock' in navigator) verTV.trava = await navigator.wakeLock.request('screen'); } catch(e){}
+  }
+});
+function piscarSinal(){
+  const s = $('sinal'); s.classList.add('on');
+  clearTimeout(piscarSinal.t);
+  piscarSinal.t = setTimeout(() => s.classList.remove('on'), 4000);
 }
 
-async function gerar(){
-  const prontas = vagas.filter(v => v.tratado);
-  if (!prontas.length) return;
-  falar('Montando o arquivo\u2026');
-  const itens = [];
-  for (const v of prontas) itens.push({ nome:v.nome, cor:v.cor, segundos:v.segundos, img: await dataURL(v.tratado) });
-
-  const doc =
-'<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n' +
-'<title>Dashboard Gerencial \u2014 TV</title>\n<style>\n' +
-'*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}\n' +
-'body{background:#0D1828;color:#EDF2F9;overflow:hidden;cursor:none;font:400 15px/1.4 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}\n' +
-'#palco{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;background:#0D1828}\n' +
-'.camada{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .26s linear,visibility 0s .26s}\n' +
-'.camada.ativa{opacity:1;visibility:visible;transition:opacity .26s linear}\n' +
-'.camada img{width:1920px;height:1080px;object-fit:contain;display:block}\n' +
-'#faixa{position:absolute;top:0;left:0;height:5px;width:100%;background:#22385A;z-index:20}\n' +
-'#avanco{height:100%;width:0}\n' +
-'#etiq{position:absolute;left:40px;bottom:34px;z-index:20;display:flex;align-items:center;gap:18px;padding:13px 22px 13px 17px;' +
-'background:rgba(21,36,58,.94);border:1px solid #253348;opacity:0;transition:opacity .3s}\n' +
-'#etiq.on{opacity:1}\n#etMarca{width:4px;height:27px;flex:none}\n#etNome{font-size:23px;font-weight:600}\n' +
-'#etData{color:#5B7091;font-size:17px}\n#pontos{display:flex;gap:7px}\n' +
-'.p{width:8px;height:8px;border-radius:50%;background:#5B7091;opacity:.45}\n.p.on{background:#EDF2F9;opacity:1}\n' +
-'#inicio{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#0D1828;z-index:40;cursor:pointer}\n' +
-'#inicio b{font-size:26px;font-weight:600}\n#inicio span{color:#93A8C4;font-size:16px}\n' +
-'#inicio i{width:0;height:0;border:16px solid transparent;border-left:24px solid #FF7A1A;border-right:0}\n' +
-'</style>\n</head>\n<body>\n' +
-'<div id="palco"><div id="camadas"></div><div id="faixa"><div id="avanco"></div></div>\n' +
-'<div id="etiq"><i id="etMarca"></i><span id="etNome"></span><span id="etData"></span><span id="pontos"></span></div></div>\n' +
-'<div id="inicio"><i></i><b>Dashboard Gerencial</b><span>clique para exibir em tela cheia</span></div>\n' +
-'<script>\nvar P=' + JSON.stringify(itens) + ';\n' +
-'var GERADO=' + JSON.stringify(new Date().toLocaleString('pt-BR')) + ';\n' +
-'var cam=document.getElementById("camadas"),pts=document.getElementById("pontos"),\n' +
-'    av=document.getElementById("avanco"),et=document.getElementById("etiq"),palco=document.getElementById("palco");\n' +
-'P.forEach(function(p){var c=document.createElement("div");c.className="camada";\n' +
-'  var i=new Image();i.src=p.img;i.draggable=false;c.appendChild(i);cam.appendChild(c);\n' +
-'  var d=document.createElement("i");d.className="p";pts.appendChild(d);});\n' +
-'var at=0,t0=0,dec=0,raf=null,te=null;\n' +
-'function escala(){var s=Math.min(innerWidth/1920,innerHeight/1080),f=Date.now()/420000*Math.PI*2;\n' +
-'  palco.style.transform="translate(-50%,-50%) translate("+Math.round(Math.sin(f)*3)+"px,"+Math.round(Math.cos(f*0.73)*3)+"px) scale("+s+")";}\n' +
-'addEventListener("resize",escala);setInterval(escala,20000);\n' +
-'function ir(i){at=(i+P.length)%P.length;var p=P[at];\n' +
-'  for(var k=0;k<cam.children.length;k++)cam.children[k].className="camada"+(k===at?" ativa":"");\n' +
-'  for(var k=0;k<pts.children.length;k++)pts.children[k].className="p"+(k===at?" on":"");\n' +
-'  av.style.background=p.cor;document.getElementById("etMarca").style.background=p.cor;\n' +
-'  document.getElementById("etNome").textContent=p.nome;\n' +
-'  document.getElementById("etData").textContent="atualizado em "+GERADO;\n' +
-'  et.className="on";clearTimeout(te);te=setTimeout(function(){et.className="";},3500);\n' +
-'  dec=0;t0=performance.now();}\n' +
-'function girar(){raf=requestAnimationFrame(girar);var a=performance.now();dec+=a-t0;t0=a;\n' +
-'  var d=(P[at].segundos||20)*1000;av.style.width=Math.min(100,dec/d*100)+"%";if(dec>=d)ir(at+1);}\n' +
-'document.getElementById("inicio").onclick=function(){this.style.display="none";\n' +
-'  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()["catch"](function(){});\n' +
-'  if(navigator.wakeLock)navigator.wakeLock.request("screen")["catch"](function(){});\n' +
-'  escala();ir(0);cancelAnimationFrame(raf);girar();};\n' +
-'addEventListener("keydown",function(e){if(e.key==="ArrowRight")ir(at+1);else if(e.key==="ArrowLeft")ir(at-1);});\n' +
-'document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.wakeLock)navigator.wakeLock.request("screen")["catch"](function(){});});\n' +
-'escala();\n<\/script>\n</body>\n</html>';
-
-  const b = new Blob([doc], { type:'text/html' });
-  const u = URL.createObjectURL(b);
-  const a = document.createElement('a');
-  a.href = u; a.download = 'index.html';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 4000);
-  const mb = (b.size/1048576).toFixed(1);
-  falar('Arquivo <b>index.html</b> gerado com ' + itens.length + ' pain\u00E9is \u00B7 ' + mb + ' MB. Suba no reposit\u00F3rio substituindo o atual.');
-}
-$('btGerar').onclick = gerar;
-
-/* ═══════════ partida ═══════════ */
+/* ══════════ partida ══════════ */
 (async function(){
   try{
     bd = await abrirBanco(); persistente = true;
-    const r = await lerTudo();
-    nitidez = r.nit; $('nit').value = nitidez; $('nitVal').textContent = nitidez;
+    const r = await lerLocal();
+    if (r.prefs){ nitidez = r.prefs.nitidez ?? 70; qualidade = r.prefs.qualidade ?? 75; }
+    $('nit').value = nitidez; $('nitVal').textContent = nitidez;
+    $('qua').value = qualidade; $('quaVal').textContent = qualidade;
     if (r.vagas.length) vagas = r.vagas.map(x => ({
       id:x.id, nome:x.nome, cor:x.cor, segundos:x.segundos,
       bruto:x.bruto||undefined, tratado:x.tratado||undefined,
       url:x.tratado ? URL.createObjectURL(x.tratado) : undefined,
-      origL:x.origL, origA:x.origA, cortou:x.cortou, quando:x.quando||undefined,
-      fator: x.origL ? Math.min(1920/x.origL, 1080/x.origA) : 1
+      origL:x.origL, origA:x.origA, cortou:x.cortou, quando:x.quando||undefined, sujo:!!x.sujo,
+      fator: x.origL ? Math.min(L/x.origL, A/x.origA) : 1
     }));
   } catch(e){ persistente = false; }
-  if (!vagas.length) vagas = PADRAO.map(v => Object.assign({ id:idNovo() }, v));
-  pintar();
+  if (!vagas.length) vagas = PADRAO.map(v => Object.assign({ id:idNovo(), sujo:true }, v));
+  pintar(); medir();
+
+  fb = await ligarFirebase();
+  if (!fb){ pintar(); return; }
+
+  fb.a.onAuthStateChanged(fb.auth, u => {
+    usuario = u || null;
+    mostrarConta();
+    pintar();
+    if (usuario) escutar();
+  });
+  mostrarConta();
 })();
+
+let jaEscuta = false;
+function escutar(){
+  if (jaEscuta || !fb) return;
+  jaEscuta = true;
+  fb.d.onValue(fb.d.ref(fb.db, CONFIG.caminho), snap => {
+    const v = snap.val();
+    if (!v || !v.paineis) return;
+    const mudou = !publicado || publicado.carimbo !== v.carimbo;
+    publicado = v;
+    if (mudou && exibindo()){ montarCamadas(true); piscarSinal(); }
+    pintar();
+    if (mudou && !exibindo()) falar('Chegou uma publica\u00E7\u00E3o de <b>' + esc(v.por||'') + '</b> \u00B7 ' + esc(v.atualizadoEm||''));
+  }, err => {
+    falar('N\u00E3o consegui ler o banco: ' + esc(err.message || err) +
+          '. Confira se <b>' + esc(usuario ? usuario.email : '') + '</b> est\u00E1 no <code>.read</code> das Regras.');
+  });
+}
 </script>
 </body>
 </html>
