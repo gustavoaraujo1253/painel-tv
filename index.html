@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard Gerencial — TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
 :root{
   --page:#0D1828; --card:#15243A; --alto:#1D3253; --trilho:#22385A; --borda:#253348;
@@ -76,7 +80,67 @@ button{background:none;border:0;cursor:pointer}
 .nome{flex:1;background:none;border:0;border-bottom:1px solid transparent;font-size:15px;font-weight:600;padding:1px 0;min-width:0}
 .nome:hover{border-bottom-color:var(--trilho)}
 .nome:focus{outline:0;border-bottom-color:var(--cor)}
-select.cor{background:var(--page);border:1px solid var(--borda);color:var(--md);font-size:12.5px;padding:4px 6px}
+/* ── Cor da página: gatilho discreto no rodapé, paleta completa no painel flutuante ── */
+.corBt{display:flex;align-items:center;gap:7px;flex:none;height:32px;padding:0 9px 0 8px;
+  border:1px solid var(--borda);border-radius:9px;transition:border-color .13s,background .13s}
+.corBt:hover{border-color:var(--gap);background:var(--alto)}
+.corBt.aberto{border-color:var(--md);background:var(--alto)}
+.corBt .am{width:18px;height:18px;border-radius:6px;background:var(--cor);flex:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 1px 2px rgba(4,8,16,.45)}
+.corBt .se{width:6px;height:6px;border-right:1.5px solid var(--lo);border-bottom:1.5px solid var(--lo);
+  border-radius:0 0 1px 0;transform:rotate(45deg) translate(-2px,-2px);
+  transition:transform .17s,border-color .13s}
+.corBt:hover .se{border-color:var(--md)}
+.corBt.aberto .se{transform:rotate(225deg) translate(-3px,-3px)}
+
+#paleta{position:fixed;z-index:120;width:248px;padding:14px;background:var(--alto);
+  border:1px solid var(--gap);border-radius:14px;transform-origin:top right;
+  box-shadow:0 24px 54px rgba(4,8,16,.64),0 3px 10px rgba(4,8,16,.5);
+  opacity:0;transform:translateY(-7px) scale(.97);pointer-events:none;
+  transition:opacity .14s ease,transform .18s cubic-bezier(.22,1.1,.36,1)}
+#paleta.visivel{opacity:1;transform:none;pointer-events:auto}
+#paleta::before{content:"";position:absolute;left:var(--seta,206px);top:-6px;width:11px;height:11px;
+  background:var(--alto);border:1px solid var(--gap);border-right:0;border-bottom:0;
+  border-radius:3px 0 0 0;transform:rotate(45deg)}
+#paleta.acima{transform-origin:bottom right}
+#paleta.acima::before{top:auto;bottom:-6px;border:1px solid var(--gap);border-left:0;border-top:0;
+  border-radius:0 0 3px 0}
+#paleta .cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
+#paleta .cab b{font-size:13px;font-weight:600;color:var(--hi)}
+#paleta .cab span{font-size:12.5px;color:var(--lo);white-space:nowrap}
+#paleta .tons{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#paleta .tom{height:32px;border-radius:9px;padding:0;position:relative;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+  transition:transform .15s cubic-bezier(.3,1.35,.5,1),box-shadow .15s}
+#paleta .tom:hover{transform:translateY(-2px) scale(1.05);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 5px 14px rgba(4,8,16,.5)}
+#paleta .tom::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:10px;
+  border:2px solid var(--tick,#0D1828);border-top:0;border-left:0;
+  transform:translate(-50%,-62%) rotate(42deg) scale(.3);opacity:0;
+  transition:opacity .12s,transform .18s cubic-bezier(.3,1.45,.5,1)}
+#paleta .tom.on::after{opacity:1;transform:translate(-50%,-62%) rotate(42deg) scale(1)}
+#paleta .risca{height:1px;background:var(--borda);margin:14px -14px 13px}
+#paleta .livre{display:flex;align-items:center;gap:10px}
+#paleta .roda{position:relative;width:34px;height:34px;flex:none;border-radius:50%;cursor:pointer;padding:0;
+  background:conic-gradient(from .25turn,#FF5C5C,#FFB324,#FFDC4A,#35D07F,#22C3A7,#3F90DA,#8B7BE8,#E0457B,#FF5C5C);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .15s}
+#paleta .roda:hover{transform:scale(1.06)}
+#paleta .roda::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--pre,var(--alto));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);pointer-events:none}
+#paleta .roda input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+#paleta .campo{flex:1;min-width:0;display:flex;align-items:center;gap:1px;height:34px;padding:0 11px;
+  background:var(--page);border:1px solid var(--borda);border-radius:9px;transition:border-color .13s}
+#paleta .campo:focus-within{border-color:var(--md)}
+#paleta .campo.ruim{border-color:var(--critico)}
+#paleta .campo i{font-style:normal;font-size:13.5px;color:var(--lo)}
+#paleta .hex{flex:1;min-width:0;background:none;border:0;padding:0;color:var(--hi);
+  font-size:13.5px;letter-spacing:1px;text-transform:uppercase}
+#paleta .hex:focus{outline:0}
+#paleta .pipeta{width:22px;height:22px;flex:none;margin-right:-4px;border-radius:6px;padding:0;
+  display:grid;place-items:center;color:var(--lo);transition:color .13s,background .13s}
+#paleta .pipeta:hover{color:var(--hi);background:var(--alto)}
+#paleta .pipeta svg{width:14px;height:14px;display:block}
+#paleta .pipeta.fora{display:none}
 .meta{color:var(--lo);font-size:12.5px;display:flex;align-items:center;gap:7px;min-height:18px;flex-wrap:wrap}
 .meta .at{color:var(--atencao)}
 .acoes{display:flex;align-items:center;gap:6px}
@@ -111,7 +175,9 @@ body.exibindo{cursor:none}
 .camada{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .26s linear,visibility 0s .26s}
 .camada.ativa{opacity:1;visibility:visible;transition:opacity .26s linear}
 .camada img{width:1920px;height:1080px;object-fit:contain;display:block}
-#faixa{position:absolute;top:0;left:0;height:5px;width:100%;background:var(--trilho);z-index:20}
+#faixa{position:absolute;top:0;left:0;height:5px;width:100%;background:var(--trilho);z-index:20;
+  transition:opacity .35s linear}
+#faixa.oculta{opacity:0}
 #avanco{height:100%;width:0;background:var(--laranja)}
 #etiq{position:absolute;left:40px;bottom:34px;z-index:20;display:flex;align-items:center;gap:18px;
   padding:13px 22px 13px 17px;background:rgba(21,36,58,.94);border:1px solid var(--borda);opacity:0;transition:opacity .3s}
@@ -126,6 +192,110 @@ body.exibindo{cursor:none}
   color:var(--lo);font-size:15px;opacity:0;transition:opacity .3s}
 #sinal.on{opacity:1}
 #sinal i{width:8px;height:8px;border-radius:50%;background:var(--bom)}
+#escurecer{position:absolute;inset:0;z-index:18;background:#040810;opacity:0;
+  transition:opacity .55s linear;pointer-events:none}
+#escurecer.on{opacity:.66}
+
+/* ═══ câmbio: cartão que entra pela direita entre um painel e outro ═══ */
+#cambio{position:absolute;right:0;top:50%;width:480px;height:630px;z-index:30;
+  border-radius:34px 0 0 34px;
+  /* o deslocamento precisa acompanhar a escala: 100% são 480px, mas o cartão
+     ampliado mede 480 × escala. Sem isso ele fica espiando na borda. */
+  transform:translate(calc(100% * var(--cbEsc,1.35) + 90px),-50%) scale(var(--cbEsc,1.35));
+  transform-origin:right center;
+  transition:transform var(--cbEntrada,550ms) cubic-bezier(.22,.8,.3,1);
+  clip-path:inset(-380px 0 -380px -380px);   /* nada passa da borda direita */
+  font-family:"Google Sans Flex","Google Sans",Roboto,"Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+#cambio.dentro{transform:translate(0,-50%) scale(var(--cbEsc,1.35))}
+/* O brilho mora numa camada própria, mascarada para desaparecer antes da direita:
+   sem anel de contorno, sem sombra nem halo do lado que encosta na borda da tela. */
+#cbLuz{position:absolute;top:-340px;bottom:-340px;left:-340px;right:0;pointer-events:none;z-index:0;
+  -webkit-mask-image:linear-gradient(to right,#000 0 46%,rgba(0,0,0,0) 97%);
+          mask-image:linear-gradient(to right,#000 0 46%,rgba(0,0,0,0) 97%)}
+#cbHalo{position:absolute;left:340px;right:0;top:340px;bottom:340px;
+  border-radius:34px 0 0 34px;
+  box-shadow:0 0 56px rgba(255,220,74,.187),
+             0 0 130px 20px rgba(255,220,74,.094),
+             0 0 230px 56px rgba(255,220,74,.044),
+             -40px 0 82px rgba(0,0,0,.58)}
+/* A cotação mudou: esta segunda camada vale metade do halo normal e entra por cima,
+   então no pico o brilho fica 50% mais forte. A opacidade é dirigida por JS — animação
+   CSS de box-shadow dentro de elemento mascarado não repinta no Chromium. */
+#cbForte{position:absolute;left:340px;right:0;top:340px;bottom:340px;opacity:0;
+  border-radius:34px 0 0 34px;
+  box-shadow:0 0 56px rgba(255,220,74,.140),
+             0 0 130px 20px rgba(255,220,74,.070),
+             0 0 230px 56px rgba(255,220,74,.033)}
+.cbx{position:relative;z-index:1;width:480px;height:630px;background:#0D1828;color:#EDF2F9;display:flex;flex-direction:column;
+  padding:0 26px 18px;position:relative;border-radius:34px 0 0 34px;overflow:hidden}
+.cbx .rail{position:absolute;left:0;right:0;top:0;height:3px;background:#22385A;z-index:2}
+.cbx .rail i{display:block;height:100%;width:0;background:#FFDC4A}
+.cbx .hero{margin-top:24px;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.cbx .topo{display:flex;align-items:baseline;gap:12px;font-size:15px;color:#8FA3BE;font-weight:500}
+.cbx .topo .data{margin-left:auto;font-size:13px;color:#64789A;font-weight:400}
+.cbx .valor{font-size:70px;font-weight:600;line-height:1;letter-spacing:-3.4px;margin-top:6px}
+.cbx .unid{font-size:17px;color:#8FA3BE;margin-top:4px}
+.cbx .delta{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:19px;font-weight:600}
+.cbx .delta.sobe{color:#35D07F} .cbx .delta.cai{color:#FF5C5C} .cbx .delta.igual{color:#8FA3BE}
+.cbx .delta .secundario{color:#64789A;font-weight:400;font-size:15px}
+.cbx .regua{height:1px;background:#1E2E46;flex:none}
+.cbx .linhaConv{display:flex;align-items:center;gap:13px;height:52px}
+.cbx .linhaConv + .linhaConv{border-top:1px solid #1E2E46}
+.cbx .cod{font-size:14px;font-weight:600;letter-spacing:.4px;color:#8FA3BE;flex:none;width:38px}
+.cbx .nome{flex:1;min-width:0;font-size:15px;color:#8FA3BE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbx .num{font-weight:600;white-space:nowrap;flex:none;
+  transition:opacity var(--cbTroca,160ms) linear,transform var(--cbTroca,160ms) ease-out}
+.cbx .num.de{font-size:22px} .cbx .num.para{font-size:26px;letter-spacing:-.6px}
+.cbx .num.trocando{opacity:0;transform:translateY(-5px)}
+.cbx .passo{height:2px;background:#1E2E46;margin-top:10px;overflow:hidden}
+.cbx .passo i{display:block;height:100%;width:0;background:#FFDC4A}
+.cbx .grafTopo{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}
+.cbx .grafRot{font-size:15px;color:#8FA3BE;font-weight:500}
+.cbx .periodo{margin-left:auto;font-size:19px;font-weight:700;color:#FFDC4A;letter-spacing:-.3px}
+.cbx .periodo.cai{color:#FF5C5C}
+.cbx .svg{width:100%;height:222px;display:block}
+.cbx .pe{font-size:12px;color:#64789A;margin-top:10px}
+.cbx .pe.velha{color:#FFB324} .cbx .pe.erro{color:#FF5C5C}
+
+
+/* ═══ painel de câmbio, desenhado ao vivo ═══ */
+.cb{width:1920px;height:1080px;background:var(--page);position:relative;display:flex;flex-direction:column;padding:0 26px 24px;overflow:hidden}
+.cb-rail{position:absolute;left:0;right:0;top:0;height:4px;background:var(--id,var(--azul))}
+.cb-head{height:74px;margin-top:4px;display:flex;align-items:center;gap:16px;flex:none}
+.cb-logo{width:42px;height:42px;border:2px solid var(--md);border-radius:50%;display:grid;place-content:center;flex:none}
+.cb-logo i{width:13px;height:13px;border:2px solid var(--hi);border-radius:50%;display:block}
+.cb-marca{font-size:20px;font-weight:600;line-height:1.2}
+.cb-pagina{font-size:24px;font-weight:700;color:var(--id,var(--azul));line-height:1.15}
+.cb-dir{margin-left:auto;display:flex;align-items:center;gap:18px}
+.cb-atu{font-size:19px;color:var(--md)}
+.cb-atu b{color:var(--hi);font-weight:600}
+.cb-atu.velha b{color:var(--atencao)}
+.cb-par{font-size:19px;font-weight:600;border:1px solid var(--gap);background:var(--alto);padding:6px 20px}
+.cb-card{background:var(--card);border:1px solid var(--borda);padding:18px 26px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.cb-hero{height:296px;margin-top:12px;flex:none;flex-direction:row;align-items:center;gap:34px}
+.cb-hero-esq{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.cb-eq{font-size:30px;color:var(--md)}
+.cb-valor{font-size:132px;font-weight:600;line-height:.95;letter-spacing:-4px;white-space:nowrap}
+.cb-moeda{font-size:30px;color:var(--md)}
+.cb-hero-dir{width:390px;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.cb-var{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;font-size:34px;font-weight:700;white-space:nowrap}
+.cb-var.sobe{background:var(--chipBomBg);color:var(--bom)}
+.cb-var.cai{background:var(--chipRuimBg);color:var(--critico)}
+.cb-var.igual{background:var(--trilho);color:var(--md)}
+.cb-varrot{font-size:20px;color:var(--lo)}
+.cb-kpis{height:168px;margin-top:12px;display:flex;gap:12px;flex:none}
+.cb-kpis .cb-card{flex:1;justify-content:space-between;padding:16px 22px}
+.cb-rot{font-size:20px;color:var(--md)}
+.cb-num{font-size:46px;font-weight:600;line-height:1;letter-spacing:-1px;white-space:nowrap}
+.cb-sub{font-size:17px;color:var(--lo)}
+.cb-graf{height:490px;margin-top:12px;flex:none;padding:18px 26px}
+.cb-tit{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--borda);flex:none}
+.cb-tit h4{font-size:22px;font-weight:600}
+.cb-tit span{font-size:16px;color:var(--lo)}
+.cb-svg{flex:1;min-height:0;width:100%}
+.cb-falha{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--lo);font-size:22px}
+.cb-falha b{color:var(--atencao);font-size:26px;font-weight:600}
 </style>
 </head>
 <body>
@@ -135,6 +305,7 @@ body.exibindo{cursor:none}
     <i class="marca"></i>
     <h1>Dashboard Gerencial</h1>
     <span class="ciclo">ciclo de <b id="ciclo">0s</b></span>
+    <span class="ciclo">versão <b id="versao">—</b></span>
     <span class="conta" id="conta"><i class="pt"></i><span id="contaTxt">desconectado</span></span>
     <button class="bt" id="btEntrar">Entrar com Google</button>
     <button class="bt" id="btTV" disabled>Ver na TV agora</button>
@@ -149,7 +320,7 @@ body.exibindo{cursor:none}
     </span>
   </div>
 
-  <div class="painel"><div class="grade" id="grade"></div></div>
+  <div class="painel" id="painel"><div class="grade" id="grade"></div></div>
 
   <div class="pe">
     <span class="medidor">pacote <span class="barraTam" id="barraTam"><i style="width:0"></i></span> <b id="tam" style="color:var(--md)">—</b></span>
@@ -164,6 +335,33 @@ body.exibindo{cursor:none}
     <div id="faixa"><div id="avanco"></div></div>
     <div id="etiq"><i id="etMarca"></i><span id="etNome"></span><span id="etData"></span><span id="pontos"></span></div>
     <div id="sinal"><i></i><span>atualizado agora</span></div>
+    <div id="escurecer"></div>
+    <div id="cambio" aria-hidden="true"><div id="cbLuz"><i id="cbHalo"></i><i id="cbForte"></i></div><div class="cbx">
+      <div class="rail"><i id="cbRail"></i></div>
+      <section class="hero">
+        <div class="topo"><span>Dólar comercial</span><span class="data" id="cbData"></span></div>
+        <div class="valor" id="cbValor">—</div>
+        <div class="unid">reais por dólar</div>
+        <div class="delta igual" id="cbDelta">
+          <svg width="13" height="12" viewBox="0 0 13 12" id="cbSeta"></svg>
+          <span id="cbPct">—</span><span class="secundario" id="cbDia"></span>
+        </div>
+      </section>
+      <div class="regua" style="margin-top:18px"></div>
+      <section style="margin-top:4px">
+        <div class="linhaConv"><svg width="26" height="14" viewBox="0 0 190 100" aria-hidden="true" style="flex:none;display:block"><rect width="190" height="100" fill="#F2F4F7"></rect><rect y="0.00" width="190" height="7.69" fill="#C8322F"></rect><rect y="15.38" width="190" height="7.69" fill="#C8322F"></rect><rect y="30.76" width="190" height="7.69" fill="#C8322F"></rect><rect y="46.14" width="190" height="7.69" fill="#C8322F"></rect><rect y="61.52" width="190" height="7.69" fill="#C8322F"></rect><rect y="76.90" width="190" height="7.69" fill="#C8322F"></rect><rect y="92.28" width="190" height="7.69" fill="#C8322F"></rect><rect width="76" height="53.85" fill="#2F3F72"></rect><circle cx="10" cy="9" r="3" fill="#F2F4F7"></circle><circle cx="24" cy="9" r="3" fill="#F2F4F7"></circle><circle cx="38" cy="9" r="3" fill="#F2F4F7"></circle><circle cx="52" cy="9" r="3" fill="#F2F4F7"></circle><circle cx="66" cy="9" r="3" fill="#F2F4F7"></circle><circle cx="10" cy="21" r="3" fill="#F2F4F7"></circle><circle cx="24" cy="21" r="3" fill="#F2F4F7"></circle><circle cx="38" cy="21" r="3" fill="#F2F4F7"></circle><circle cx="52" cy="21" r="3" fill="#F2F4F7"></circle><circle cx="66" cy="21" r="3" fill="#F2F4F7"></circle><circle cx="10" cy="33" r="3" fill="#F2F4F7"></circle><circle cx="24" cy="33" r="3" fill="#F2F4F7"></circle><circle cx="38" cy="33" r="3" fill="#F2F4F7"></circle><circle cx="52" cy="33" r="3" fill="#F2F4F7"></circle><circle cx="66" cy="33" r="3" fill="#F2F4F7"></circle><circle cx="10" cy="45" r="3" fill="#F2F4F7"></circle><circle cx="24" cy="45" r="3" fill="#F2F4F7"></circle><circle cx="38" cy="45" r="3" fill="#F2F4F7"></circle><circle cx="52" cy="45" r="3" fill="#F2F4F7"></circle><circle cx="66" cy="45" r="3" fill="#F2F4F7"></circle></svg><span class="cod">USD</span>
+          <span class="nome">Dólar dos Estados Unidos</span><span class="num de" id="cbDe">$&nbsp;1</span></div>
+        <div class="linhaConv"><svg width="26" height="18" viewBox="0 0 143 100" aria-hidden="true" style="flex:none;display:block"><defs><clipPath id="cbBola"><circle cx="71.5" cy="50" r="25"></circle></clipPath></defs><rect width="143" height="100" fill="#13985A"></rect><polygon points="71.5,8 135,50 71.5,92 8,50" fill="#F2D045"></polygon><circle cx="71.5" cy="50" r="25" fill="#1E3A78"></circle><path d="M44 56 Q 71.5 38 99 54" stroke="#F2F4F7" stroke-width="7" fill="none" clip-path="url(#cbBola)"></path></svg><span class="cod">BRL</span>
+          <span class="nome">Real brasileiro</span><span class="num para" id="cbPara">—</span></div>
+        <div class="passo"><i id="cbPasso"></i></div>
+      </section>
+      <div class="regua" style="margin-top:4px"></div>
+      <section style="margin-top:18px">
+        <div class="grafTopo"><span class="grafRot" id="cbRot">Últimos 30 dias</span><span class="periodo" id="cbPeriodo">—</span></div>
+        <svg class="svg" id="cbSvg" viewBox="0 0 428 222" preserveAspectRatio="none"></svg>
+      </section>
+      <p class="pe" id="cbPe">buscando cotação…</p>
+    </div></div>
   </div>
 </section>
 
@@ -193,6 +391,9 @@ const CONFIG = {
 };
 
 const CORES = { "#FF7A1A":"laranja", "#22C3A7":"verde", "#8B7BE8":"roxo", "#3F90DA":"azul" };
+// atalhos da paleta; qualquer outra cor entra pelo seletor do sistema ou digitando o hex
+const TONS = [["#FF7A1A","Laranja"],["#FFB324","Âmbar"],["#FFDC4A","Amarelo"],["#FF5C5C","Vermelho"],["#E0457B","Rosa"],
+              ["#8B7BE8","Roxo"],["#3F90DA","Azul"],["#22C3A7","Turquesa"],["#35D07F","Verde"],["#93A8C4","Cinza"]];
 const PADRAO = [
   { nome:"Overview", cor:"#FF7A1A", segundos:25 },
   { nome:"Meta",     cor:"#FF7A1A", segundos:20 },
@@ -233,7 +434,7 @@ function gravar(){
   try{
     const t = bd.transaction(['v','cfg'],'readwrite');
     const st = t.objectStore('v'); st.clear();
-    vagas.forEach((v,i) => st.put({ id:v.id, ordem:i, nome:v.nome, cor:v.cor, segundos:v.segundos,
+    vagas.forEach((v,i) => st.put({ id:v.id, ordem:i, nome:v.nome, cor:v.cor, segundos:v.segundos, tipo:v.tipo||null,
       bruto:v.bruto||null, tratado:v.tratado||null, origL:v.origL||0, origA:v.origA||0,
       cortou:!!v.cortou, quando:v.quando||null, sujo:!!v.sujo }));
     t.objectStore('cfg').put({ k:'prefs', v:{ nitidez, qualidade } });
@@ -379,7 +580,7 @@ let medirTimer = null;
 function medir(){
   clearTimeout(medirTimer);
   medirTimer = setTimeout(async () => {
-    const prontas = vagas.filter(v => v.tratado);
+    const prontas = vagas.filter(usavel);
     if (!prontas.length){ tamAtual = 0; mostrarTam(); return; }
     let soma = 0;
     for (const v of prontas){ const d = await jpegDe(v.tratado, qualidade); if (d) soma += d.length; }
@@ -396,6 +597,7 @@ function mostrarTam(){
 }
 
 /* ══════════ tela ══════════ */
+const usavel = v => !!v.tratado;
 function avaliar(v){
   if (!v.tratado) return null;
   const f = v.fator || 1;
@@ -404,7 +606,118 @@ function avaliar(v){
   if (f <= 1.9)  return { c:'at', t:'ampliado ' + f.toFixed(2) + '\u00D7' };
   return { c:'er', t:'ampliado ' + f.toFixed(2) + '\u00D7' };
 }
+/* ── Paleta flutuante ──────────────────────────────────────────────────────────
+   Fica presa ao <body>, não ao cartão: assim pintar() pode redesenhar a grade
+   sem fechar o painel no meio da escolha. Enquanto está aberta só mexemos no CSS;
+   a gravação acontece quando ela fecha.                                         */
+let pal = null;
+const normCor = c => ('#' + String(c||'').replace('#','').trim()).toUpperCase();
+const corOk = c => /^#[0-9A-F]{6}$/.test(normCor(c));
+
+// o tique vai escuro sobre cor clara e branco sobre cor escura
+const corClara = c => { const n = parseInt(normCor(c).slice(1),16);
+  return (0.299*(n>>16&255) + 0.587*(n>>8&255) + 0.114*(n&255)) > 150; };
+const nomeCor = c => (TONS.find(t => t[0] === normCor(c)) || [null,'Personalizada'])[1];
+
+function montarPaleta(){
+  const p = document.createElement('div'); p.id = 'paleta';
+  p.innerHTML =
+    '<div class="cab"><b>Cor da página</b><span id="palNome"></span></div>' +
+    '<div class="tons"></div><div class="risca"></div>' +
+    '<div class="livre">' +
+      '<label class="roda" title="Escolher qualquer cor"><input type="color" aria-label="Escolher cor"></label>' +
+      '<div class="campo"><i>#</i><input class="hex" maxlength="6" spellcheck="false" ' +
+        'autocomplete="off" aria-label="Código hexadecimal">' +
+        '<button class="pipeta" type="button" title="Capturar uma cor da tela" aria-label="Capturar cor da tela">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+          'stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/>' +
+          '<path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>' +
+          '</svg></button></div>' +
+    '</div>';
+  p.addEventListener('mousedown', e => e.stopPropagation());
+  TONS.forEach(([c,n]) => { const t = document.createElement('button');
+    t.className = 'tom'; t.type = 'button'; t.dataset.c = c; t.title = n;
+    t.style.background = c; t.style.setProperty('--tick', corClara(c) ? '#0D1828' : '#FFFFFF');
+    p.querySelector('.tons').appendChild(t); });
+  document.body.appendChild(p);
+  return p;
+}
+
+function abrirPaleta(v, gatilho, card){
+  if (pal && pal.gatilho === gatilho) return fecharPaleta();
+  fecharPaleta();
+  const p = $('paleta') || montarPaleta();
+  const roda = p.querySelector('.roda'), campo = p.querySelector('.campo');
+  const ent = p.querySelector('.hex'), nat = p.querySelector('input[type=color]');
+  pal = { v, card, gatilho, escolhida:normCor(v.cor) };
+
+  const aoVivo = c => {                       // pré-visualiza sem tocar nos dados
+    c = normCor(c); if (!corOk(c)) return;
+    pal.escolhida = c;
+    card.style.setProperty('--cor', c);
+    gatilho.querySelector('.am').style.background = c;
+    roda.style.setProperty('--pre', c); nat.value = c.toLowerCase();
+    p.querySelector('#palNome').textContent = nomeCor(c);
+    p.querySelectorAll('.tom').forEach(t => t.classList.toggle('on', t.dataset.c === c));
+  };
+
+  p.querySelectorAll('.tom').forEach(t => t.onclick = () => { aoVivo(t.dataset.c); fecharPaleta(); });
+  nat.oninput = nat.onchange = () => { aoVivo(nat.value);
+    ent.value = normCor(nat.value).slice(1); campo.classList.remove('ruim'); };
+  ent.oninput = () => { const c = normCor(ent.value);
+    campo.classList.toggle('ruim', ent.value.length === 6 && !corOk(c));
+    if (corOk(c)) aoVivo(c); };
+  ent.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); fecharPaleta(); }
+                         if (e.key === 'Escape'){ e.preventDefault(); fecharPaleta(false); } };
+
+  // conta-gotas: pega a cor exata de qualquer ponto da tela, inclusive do próprio print
+  const pip = p.querySelector('.pipeta');
+  pip.classList.toggle('fora', typeof window.EyeDropper !== 'function');
+  pip.onclick = async () => {
+    try { const r = await new EyeDropper().open();
+          aoVivo(r.sRGBHex); ent.value = normCor(r.sRGBHex).slice(1); campo.classList.remove('ruim'); }
+    catch(e){}                                    // o usuário desistiu: nada a fazer
+  };
+
+  ent.onfocus = () => ent.select();            // digitar por cima sem apagar antes
+  ent.value = normCor(v.cor).slice(1); campo.classList.remove('ruim');
+  aoVivo(v.cor);
+  gatilho.classList.add('aberto');
+  p.classList.add('visivel');
+
+  const r = gatilho.getBoundingClientRect(), L = p.offsetWidth, A = p.offsetHeight;
+  const x = Math.max(12, Math.min(r.right - L, innerWidth - L - 12));
+  const acima = r.bottom + 8 + A > innerHeight - 12;
+  const y = acima ? Math.max(12, r.top - A - 8) : r.bottom + 8;
+  p.classList.toggle('acima', acima);
+  p.style.left = x + 'px'; p.style.top = y + 'px';
+  // a setinha aponta para o meio do gatilho, sem escapar dos cantos arredondados
+  p.style.setProperty('--seta', Math.max(14, Math.min(L - 25, r.left + r.width/2 - x - 5.5)) + 'px');
+
+  setTimeout(() => { document.addEventListener('mousedown', foraPaleta, true);
+                     document.addEventListener('keydown', teclaPaleta, true);
+                     $('painel').addEventListener('scroll', rolouPaleta, { passive:true }); }, 0);
+}
+
+function fecharPaleta(aplicar = true){
+  if (!pal) return;
+  const { v, card, gatilho, escolhida } = pal; pal = null;
+  const p = $('paleta'); if (p) p.classList.remove('visivel');
+  if (gatilho) gatilho.classList.remove('aberto');
+  document.removeEventListener('mousedown', foraPaleta, true);
+  document.removeEventListener('keydown', teclaPaleta, true);
+  const pn = $('painel'); if (pn) pn.removeEventListener('scroll', rolouPaleta);
+  if (aplicar && corOk(escolhida) && escolhida !== normCor(v.cor)){
+    v.cor = escolhida; v.sujo = true; gravar(); pintar();
+  } else if (card) card.style.setProperty('--cor', v.cor);   // desfaz a pré-visualização
+}
+const foraPaleta  = e => { if (!e.target.closest('#paleta') && !e.target.closest('.corBt')) fecharPaleta(); };
+const teclaPaleta = e => { if (e.key === 'Escape'){ e.stopPropagation(); fecharPaleta(false); } };
+const rolouPaleta = () => fecharPaleta();
+
 function pintar(){
+  fecharPaleta(false);
   const g = $('grade'); g.innerHTML = '';
   vagas.forEach((v,i) => {
     const el = document.createElement('article');
@@ -435,11 +748,12 @@ function pintar(){
     nm.onchange = () => { v.nome = nm.value.trim() || v.nome; v.sujo = true; gravar(); pintar(); };
     nm.onkeydown = e => { if (e.key === 'Enter') nm.blur(); };
     l1.appendChild(nm);
-    const sc = document.createElement('select'); sc.className = 'cor';
-    Object.keys(CORES).forEach(c => { const o = document.createElement('option');
-      o.value = c; o.textContent = CORES[c]; if (v.cor === c) o.selected = true; sc.appendChild(o); });
-    sc.onchange = () => { v.cor = sc.value; v.sujo = true; gravar(); pintar(); };
-    l1.appendChild(sc); rp.appendChild(l1);
+    const cb = document.createElement('button');
+    cb.className = 'corBt'; cb.type = 'button';
+    cb.title = 'Cor da página'; cb.setAttribute('aria-label','Cor da página');
+    cb.innerHTML = '<i class="am"></i><i class="se"></i>';
+    cb.onclick = e => { e.stopPropagation(); abrirPaleta(v, cb, el); };
+    l1.appendChild(cb); rp.appendChild(l1);
 
     const mt = document.createElement('div'); mt.className = 'meta';
     if (v.tratado){
@@ -479,7 +793,8 @@ function pintar(){
     sel = vagas.length-1; gravar(); pintar(); };
   g.appendChild(nv);
 
-  const prontas = vagas.filter(v => v.tratado);
+
+  const prontas = vagas.filter(usavel);
   $('ciclo').textContent = prontas.reduce((s,v)=>s+v.segundos,0) + 's';
   $('btTV').disabled = !(prontas.length || (publicado && publicado.paineis && publicado.paineis.length));
   $('btPublicar').disabled = !prontas.length || !usuario || !fb;
@@ -489,7 +804,7 @@ function pintar(){
 function atualizarDica(){
   const d = $('dica'), t = $('dicaTxt');
   d.classList.remove('alerta','erro');
-  const pendentes = vagas.filter(v => v.sujo && v.tratado).length;
+  const pendentes = vagas.filter(v => v.sujo && usavel(v)).length;
   if (!configOk()){
     d.classList.add('erro');
     t.innerHTML = '<b>Firebase n\u00E3o configurado.</b> Preencha o bloco CONFIG no topo do arquivo. Sem isso o est\u00FAdio funciona, mas <b>Publicar</b> fica desligado.';
@@ -582,7 +897,7 @@ function mostrarConta(){
 }
 
 async function publicar(){
-  const prontas = vagas.filter(v => v.tratado);
+  const prontas = vagas.filter(usavel);
   if (!prontas.length || !fb || !usuario) return;
   $('btPublicar').disabled = true;
   falar('Comprimindo e enviando\u2026');
@@ -620,8 +935,208 @@ async function publicar(){
 }
 $('btPublicar').onclick = publicar;
 
+
+/* ═══════════════════════════════════════════════════════════
+   CÂMBIO — cartão que entra pela direita ao fim de cada painel.
+   Fica no ar o tempo de dois multiplicadores e continua de onde
+   parou: painel 1 mostra $1 e $2, painel 2 mostra $3 e $4.
+   ═══════════════════════════════════════════════════════════ */
+const CB = {
+  par:'USD-BRL', dias:30,
+  segundosPorValor:5,      // cada multiplicador
+  valoresPorEntrada:2,     // quantos multiplicadores por aparição
+  multMax:10,
+  minutosCotacao:5, minutosSerie:30,
+  horasParaEnvelhecer:3, respiroSegundos:3, piscaSegundos:1.3,
+  trocaMs:160,             // fade do número: sai em trocaMs, troca, volta em mais trocaMs
+  entradaMs:550,           // deslize do cartão da direita para a esquerda
+  escala:1.35              // o cartão é 480×630 e entra ampliado
+};
+let cb = { atual:null, serie:null, erro:null, base:1, mult:1, t0:0, visivel:false };
+// o CSS lê os mesmos números, para o pisca nunca sair de sincronia com a animação
+document.documentElement.style.setProperty('--cbTroca', CB.trocaMs + 'ms');
+document.documentElement.style.setProperty('--cbEntrada', CB.entradaMs + 'ms');
+// carimbo da build: serve para saber, olhando a tela, qual arquivo está rodando
+const VERSAO = '01dez-08h40';
+addEventListener('DOMContentLoaded', () => { const v = $('versao'); if (v) v.textContent = VERSAO; });
+console.log('painel-tv ' + VERSAO);
+const nfb = (v,d) => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const MESCB = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+async function cbBuscarCotacao(){
+  try{
+    const r = await fetch('https://economia.awesomeapi.com.br/json/last/' + CB.par, { cache:'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const d = j[CB.par.replace('-','')];
+    if (!d || !d.bid) throw new Error('resposta sem cotação');
+    cb.atual = d; cb.erro = null;
+  } catch(e){
+    cb.erro = /Failed to fetch|NetworkError|load failed/i.test(String(e.message||e))
+      ? 'a rede recusou a chamada' : String(e.message||e);
+  }
+  cbPintarCotacao(); cbPintarConversao(); cbPintarPe();
+}
+async function cbBuscarSerie(){
+  try{
+    const r = await fetch('https://economia.awesomeapi.com.br/json/daily/' + CB.par + '/' + CB.dias, { cache:'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const a = await r.json();
+    if (Array.isArray(a) && a.length && a[0].bid) cb.serie = a.slice().reverse();
+  } catch(e){}
+  cbPintarGrafico();
+}
+
+function cbPintarCotacao(){
+  if (!cb.atual){ $('cbValor').textContent = '—'; $('cbPct').textContent = '—'; $('cbDia').textContent = ''; $('cbData').textContent = ''; return; }
+  const bid = Number(cb.atual.bid), pct = Number(cb.atual.pctChange), varb = Number(cb.atual.varBid);
+  $('cbValor').textContent = nfb(bid,2);
+  const dir = pct > 0 ? 'sobe' : (pct < 0 ? 'cai' : 'igual');
+  const cor = pct > 0 ? '#35D07F' : (pct < 0 ? '#FF5C5C' : '#8FA3BE');
+  $('cbDelta').className = 'delta ' + dir;
+  $('cbSeta').innerHTML = pct > 0 ? '<path d="M7 1 L13 12 L1 12 Z" fill="' + cor + '"></path>'
+    : (pct < 0 ? '<path d="M7 12 L13 1 L1 1 Z" fill="' + cor + '"></path>'
+               : '<rect x="1" y="5.5" width="12" height="2" fill="' + cor + '"></rect>');
+  $('cbPct').textContent = nfb(Math.abs(pct),2) + '%';
+  $('cbDia').textContent = (varb >= 0 ? '+' : '−') + 'R$ ' + nfb(Math.abs(varb),4) + ' no dia';
+}
+function cbPintarConversao(){
+  $('cbDe').textContent = '$\u00A0' + cb.mult;
+  $('cbPara').textContent = cb.atual ? 'R$\u00A0' + nfb(Number(cb.atual.bid) * cb.mult, 2) : '—';
+}
+function cbTrocar(){
+  const a = $('cbDe'), b = $('cbPara');
+  a.classList.add('trocando'); b.classList.add('trocando');
+  // o número some em trocaMs, troca, e volta em mais trocaMs.
+  // o halo começa a subir agora para bater o pico no instante em que o valor novo fica legível.
+  cbPiscar(CB.trocaMs * 2);
+  setTimeout(() => {
+    cb.mult = cb.mult % CB.multMax + 1;
+    cbPintarConversao();
+    a.classList.remove('trocando'); b.classList.remove('trocando');
+  }, CB.trocaMs);
+}
+function cbMarcaFinal(x, y, texto, cor, W, topo, base){
+  const corpo = 15, larg = texto.length * corpo * 0.58, folga = 9;
+  let lx = x + folga, anc = 'start';
+  if (lx + larg > W - 2){ lx = Math.min(x - folga, W - 2); anc = 'end'; }
+  const ly = Math.max(topo + 12, Math.min(base - 4, y + 5));
+  return '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" fill="' + cor +
+    '" font-size="' + corpo + '" font-weight="600" text-anchor="' + anc + '">' + texto + '</text>';
+}
+function cbPintarGrafico(){
+  const svg = $('cbSvg');
+  if (!cb.serie || cb.serie.length < 2){
+    svg.innerHTML = '<text x="214" y="110" fill="#64789A" font-size="14" text-anchor="middle">histórico indisponível</text>';
+    $('cbPeriodo').textContent = '—'; return;
+  }
+  const vals = cb.serie.map(x => Number(x.bid));
+  const W = 428, H = 222, e = 34, d = 56, t = 12, b = 26;
+  let mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  const bruto = (mx - mn) || 0.1;
+  const passo = [0.02,0.05,0.1,0.2,0.5,1].find(x => bruto/x <= 3) || 1;
+  mn = Math.floor((mn - bruto*0.12)/passo)*passo;
+  mx = Math.ceil((mx + bruto*0.12)/passo)*passo;
+  const casas = passo < 0.1 ? 2 : 1;
+  const X = i => e + i/(vals.length-1)*(W-e-d);
+  const Y = v => t + (1-(v-mn)/(mx-mn))*(H-t-b);
+  let g = '';
+  for (let v = mn; v <= mx + 1e-9; v += passo){
+    const y = Y(v);
+    if (y < t-1 || y > H-b+1) continue;
+    g += '<line x1="' + e + '" y1="' + y.toFixed(1) + '" x2="' + (W-d) + '" y2="' + y.toFixed(1) + '" stroke="#1E2E46" stroke-width="1"></line>'
+      +  '<text x="' + (e-8) + '" y="' + (y+4).toFixed(1) + '" fill="#64789A" font-size="12" text-anchor="end">' + nfb(v,casas) + '</text>';
+  }
+  const pts = vals.map((v,i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+  const area = e + ',' + (H-b) + ' ' + pts + ' ' + (W-d) + ',' + (H-b);
+  const rot = i => { const ts = Number(cb.serie[i].timestamp); if (!isFinite(ts)) return '';
+    const dt = new Date(ts*1000); return dt.getDate() + ' ' + MESCB[dt.getMonth()]; };
+  const meio = Math.floor((vals.length-1)/2);
+  const variacao = (vals[vals.length-1]/vals[0] - 1) * 100;
+  const cor = variacao >= 0 ? '#FFDC4A' : '#FF5C5C';
+  $('cbPeriodo').textContent = (variacao >= 0 ? '+' : '−') + nfb(Math.abs(variacao),1) + '%';
+  $('cbPeriodo').className = 'periodo' + (variacao < 0 ? ' cai' : '');
+  $('cbRot').textContent = 'Últimos ' + vals.length + ' dias';
+  svg.innerHTML =
+    '<defs><linearGradient id="cbG" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + cor + '" stop-opacity="0.16"></stop>' +
+      '<stop offset="100%" stop-color="' + cor + '" stop-opacity="0"></stop></linearGradient></defs>' + g +
+    '<polygon points="' + area + '" fill="url(#cbG)"></polygon>' +
+    '<polyline points="' + pts + '" fill="none" stroke="' + cor + '" stroke-width="2.2" stroke-linejoin="round"></polyline>' +
+    '<circle cx="' + X(vals.length-1).toFixed(1) + '" cy="' + Y(vals[vals.length-1]).toFixed(1) + '" r="4" fill="' + cor + '"></circle>' +
+    cbMarcaFinal(X(vals.length-1), Y(vals[vals.length-1]), nfb(vals[vals.length-1],2), cor, W, t, H-b) +
+    '<text x="' + e + '" y="' + (H-6) + '" fill="#64789A" font-size="12" text-anchor="start">' + rot(0) + '</text>' +
+    '<text x="' + X(meio).toFixed(1) + '" y="' + (H-6) + '" fill="#64789A" font-size="12" text-anchor="middle">' + rot(meio) + '</text>' +
+    '<text x="' + X(vals.length-1).toFixed(1) + '" y="' + (H-6) + '" fill="#64789A" font-size="12" text-anchor="end">' + rot(vals.length-1) + '</text>';
+}
+function cbPintarPe(){
+  const pe = $('cbPe'); pe.className = 'pe';
+  if (!cb.atual){ pe.classList.add('erro');
+    pe.textContent = 'Cotação indisponível' + (cb.erro ? ' — ' + cb.erro : ''); return; }
+  const ts = Number(cb.atual.timestamp)*1000, dt = new Date(ts);
+  $('cbData').textContent = dt.getDate() + ' de ' + MESCB[dt.getMonth()] + '., ' +
+    String(dt.getHours()).padStart(2,'0') + ':' + String(dt.getMinutes()).padStart(2,'0');
+  pe.textContent = 'AwesomeAPI · dólar comercial, cotação de compra' + (cb.erro ? ' · sem atualizar: ' + cb.erro : '');
+  if ((Date.now()-ts)/3600000 > CB.horasParaEnvelhecer || cb.erro) pe.classList.add('velha');
+}
+
+/* entrada e saída */
+function cbEntrar(){
+  if (!cb.atual && !cb.serie) return false;      // sem dado, não interrompe o rodízio
+  cb.mult = cb.base;
+  cbPintarConversao();
+  $('cambio').style.setProperty('--cbEsc', CB.escala);
+  $('cambio').classList.add('dentro');
+  $('escurecer').classList.add('on');
+  $('faixa').classList.add('oculta');      // o timer migra para o topo do cartão
+  $('cbRail').style.width = '0%';
+  cb.visivel = true; cb.t0 = performance.now();
+  return true;                      // a entrada não pisca: só a troca de valores
+}
+function cbSair(){
+  $('cambio').classList.remove('dentro');
+  $('escurecer').classList.remove('on');
+  $('faixa').classList.remove('oculta');
+  $('cbForte').style.opacity = '0';              // o pisca só existe com o cartão no ar
+  cb.visivel = false;
+  cb.base = cb.base + CB.valoresPorEntrada;      // 1,3,5,7,9 e volta
+  if (cb.base > CB.multMax) cb.base = 1;
+}
+function cbAnimar(fracaoTotal){
+  if (!cb.visivel) return;
+  const dur = CB.segundosPorValor * 1000;
+  const f = Math.min(1, ((performance.now() - cb.t0) % dur) / dur);
+  $('cbPasso').style.width = (f*100).toFixed(1) + '%';           // o multiplicador atual
+  $('cbRail').style.width = (Math.min(1, fracaoTotal)*100).toFixed(1) + '%';  // a aparição inteira
+}
+// O halo pisca a cada troca de valores. `subida` são os ms até o pico: quem chama
+// passa o tempo exato que o número leva para aparecer, então o brilho estoura junto.
+function cbPiscar(subida){
+  const f = $('cbForte'); if (!f || !cb.visivel) return;
+  cancelAnimationFrame(cbPiscar.raf);
+  const sobe = Math.max(60, subida || 200);
+  const cai  = Math.max(300, CB.piscaSegundos*1000 - sobe);
+  const inicio = performance.now();
+  (function passo(){
+    const t = performance.now() - inicio;
+    let o;
+    if (t < sobe) o = t / sobe;                         // sobe junto com a troca
+    else {
+      const d = (t - sobe) / cai;
+      if (d >= 1){ f.style.opacity = '0'; return; }
+      o = Math.pow(1 - d, 1.7);                         // e cai depois, mais devagar
+    }
+    f.style.opacity = o.toFixed(3);
+    cbPiscar.raf = requestAnimationFrame(passo);
+  })();
+}
+setInterval(cbBuscarCotacao, CB.minutosCotacao * 60000);
+setInterval(cbBuscarSerie,  CB.minutosSerie  * 60000);
+cbBuscarCotacao(); cbBuscarSerie();
+
 /* ══════════ exibição ══════════ */
 let fila = [], atual = 0, t0 = 0, dec = 0, raf = null, tEt = null;
+let fase = 'painel';   // 'painel' enquanto o print está só; 'cambio' enquanto o cartão está no ar
 const exibindo = () => document.body.classList.contains('exibindo');
 function escala(){
   const s = Math.min(innerWidth/L, innerHeight/A);
@@ -634,8 +1149,8 @@ setInterval(() => { if (exibindo()) escala(); }, 20000);
 
 function fonteDaTV(){
   if (publicado && publicado.paineis && publicado.paineis.length)
-    return publicado.paineis.map(p => ({ nome:p.nome, cor:p.cor, segundos:p.segundos, src:p.img }));
-  return vagas.filter(v => v.url).map(v => ({ nome:v.nome, cor:v.cor, segundos:v.segundos, src:v.url }));
+    return publicado.paineis.map(p => ({ tipo:p.tipo||null, nome:p.nome, cor:p.cor, segundos:p.segundos, src:p.img }));
+  return vagas.filter(usavel).map(v => ({ tipo:v.tipo||null, nome:v.nome, cor:v.cor, segundos:v.segundos, src:v.url }));
 }
 function montarCamadas(manterIndice){
   const antes = fila.length ? fila[atual].nome : null;
@@ -643,8 +1158,8 @@ function montarCamadas(manterIndice){
   $('camadas').innerHTML = ''; $('pontos').innerHTML = '';
   fila.forEach(p => {
     const c = document.createElement('div'); c.className = 'camada';
-    const im = new Image(); im.src = p.src; im.draggable = false;
-    c.appendChild(im); $('camadas').appendChild(c);
+    const im = new Image(); im.src = p.src; im.draggable = false; c.appendChild(im);
+    $('camadas').appendChild(c);
     const d = document.createElement('i'); d.className = 'ponto'; $('pontos').appendChild(d);
   });
   let i = 0;
@@ -668,6 +1183,9 @@ function sairTV(){
   cancelAnimationFrame(raf); raf = null; clearTimeout(tEt);
   try { if (verTV.trava){ verTV.trava.release(); verTV.trava = null; } } catch(e){}
   if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  $('cambio').classList.remove('dentro'); $('escurecer').classList.remove('on');
+  $('faixa').classList.remove('oculta');
+  cb.visivel = false; fase = 'painel';
   $('tv').classList.remove('on');
   document.body.classList.remove('exibindo');
   $('app').style.display = 'flex';
@@ -690,9 +1208,37 @@ function girar(){
   raf = requestAnimationFrame(girar);
   if (!fila.length) return;
   const a = performance.now(); dec += a - t0; t0 = a;
+
+  if (fase === 'cambio'){
+    const dur = CB.segundosPorValor * CB.valoresPorEntrada * 1000;
+    cbAnimar(dec / dur);
+    // troca o multiplicador na metade da aparição
+    const passos = Math.floor(dec / (CB.segundosPorValor*1000));
+    if (passos > (girar.passos||0)){ girar.passos = passos; if (passos < CB.valoresPorEntrada) cbTrocar(); }
+    if (dec >= dur){ cbSair(); fase = 'respiro'; dec = 0; girar.passos = 0; }
+    return;
+  }
+
   const dur = (fila[atual].segundos||20)*1000;
+  const resp = Math.min(CB.respiroSegundos*1000, dur*0.5);   // os 3s saem de dentro do painel
+  const corte = dur - resp;                                   // onde a barra congela
+
+  // o cartão saiu: a barra retoma exatamente de onde congelou e fecha o trecho que falta
+  if (fase === 'respiro'){
+    const m = girar.marca || 0;
+    $('avanco').style.width = (m + (100-m) * Math.min(1, dec/resp)).toFixed(2) + '%';
+    if (dec >= resp){ fase = 'painel'; ir(atual+1); }
+    return;
+  }
+
   $('avanco').style.width = Math.min(100, dec/dur*100) + '%';
-  if (dec >= dur) ir(atual+1);
+  if (dec >= corte){
+    if (cbEntrar()){                       // a barra fica parada na marca durante o cartão
+      girar.marca = Math.min(100, dec/dur*100);
+      fase = 'cambio'; dec = 0; girar.passos = 0;
+    }
+    else if (dec >= dur) ir(atual+1);      // sem cotação, o painel corre inteiro
+  }
 }
 $('btTV').onclick = verTV;
 addEventListener('keydown', e => {
@@ -722,7 +1268,7 @@ function piscarSinal(){
     $('nit').value = nitidez; $('nitVal').textContent = nitidez;
     $('qua').value = qualidade; $('quaVal').textContent = qualidade;
     if (r.vagas.length) vagas = r.vagas.map(x => ({
-      id:x.id, nome:x.nome, cor:x.cor, segundos:x.segundos,
+      id:x.id, nome:x.nome, cor:x.cor, segundos:x.segundos, tipo:x.tipo||undefined,
       bruto:x.bruto||undefined, tratado:x.tratado||undefined,
       url:x.tratado ? URL.createObjectURL(x.tratado) : undefined,
       origL:x.origL, origA:x.origA, cortou:x.cortou, quando:x.quando||undefined, sujo:!!x.sujo,
